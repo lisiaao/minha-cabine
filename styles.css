@@ -31,3 +31,15 @@
 .template-card[data-template-card="valentine"] .template-swatch { background:radial-gradient(circle at 25% 30%,#e58aa5 0 5px,transparent 6px),#fae3e8; }
 .template-card[data-template-card="retro"] .template-swatch { background:repeating-linear-gradient(0deg,#302d38,#302d38 7px,#393544 8px,#393544 9px); }
 #overlayStatus { overflow-wrap:anywhere; }
+
+/* Minha Cabine 6.0 — ferramentas ampliadas */
+.photo-upload-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.photo-upload-row .button{flex:1}
+.layer-extra-controls{margin-top:4px}
+.template-card[hidden]{display:none!important}
+.template-card[data-template-card="graduation"] .template-swatch{background:linear-gradient(135deg,#172b4d,#344d70);color:#f4d37b}
+.template-card[data-template-card="wedding"] .template-swatch{background:linear-gradient(135deg,#fff,#f1e5d6);color:#b88d55}
+.template-card[data-template-card="baby"] .template-swatch{background:linear-gradient(135deg,#e8f1f8,#f9e9ef);color:#789bb8}
+.template-card[data-template-card="carnival"] .template-swatch{background:linear-gradient(135deg,#fce6ef,#f7d77b,#d7c4f2);color:#7737a6}
+.template-card[data-template-card="halloween"] .template-swatch{background:linear-gradient(135deg,#211a2b,#522b36);color:#f39b35}
+.template-card[data-template-card="newyear"] .template-swatch{background:linear-gradient(135deg,#152d3b,#31556a);color:#e8c66a}
