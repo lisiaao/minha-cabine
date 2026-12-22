@@ -38,14 +38,80 @@
   }
   function wrapText(text,maxWidth,font){ctx.font=font;const lines=[];let line='';for(const word of text.split(/\s+/)){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;}if(line)lines.push(line);return lines;}
   function drawTicketEdge(g,ink){ctx.save();ctx.fillStyle=val('frameColor');for(let y=120;y<g.H-100;y+=64){ctx.beginPath();ctx.arc(0,y,17,0,Math.PI*2);ctx.arc(g.W,y,17,0,Math.PI*2);ctx.fill();}ctx.restore();ctx.strokeStyle=ink;ctx.globalAlpha=.45;ctx.lineWidth=5;ctx.strokeRect(24,24,g.W-48,g.H-48);ctx.globalAlpha=1;}
+  function drawStar(c,x,y,outer,inner,fill,stroke){
+    c.save();c.beginPath();
+    for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?inner:outer,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;i?c.lineTo(px,py):c.moveTo(px,py);}
+    c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=5;c.stroke();}c.restore();
+  }
+  function drawHeart(c,x,y,size,color){
+    c.save();c.translate(x,y);c.scale(size/100,size/100);c.beginPath();c.moveTo(0,34);c.bezierCurveTo(-95,-25,-48,-75,0,-35);c.bezierCurveTo(48,-75,95,-25,0,34);c.closePath();c.fillStyle=color;c.fill();c.restore();
+  }
   function drawDecor(g,template,ink,accent){
+    const {W,H,margin}=g;
     ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
-    if(['ticket','theater'].includes(g.layout))drawTicketEdge(g,ink);else{ctx.strokeStyle=ink;ctx.globalAlpha=.28;ctx.lineWidth=3;ctx.strokeRect(18,18,g.W-36,g.H-36);ctx.globalAlpha=1;}
-    if(template==='christmas'){ctx.font='42px sans-serif';ctx.fillText('❄  ✦  ❄',g.W/2,48);ctx.fillText('🎄',g.margin/2,g.H/2);ctx.fillText('🎄',g.W-g.margin/2,g.H/2);}
-    if(template==='birthday'){ctx.font='40px sans-serif';ctx.fillText('🎈  ✨  🎈',g.W/2,48);ctx.fillText('🎉',g.margin/2,g.H/2);ctx.fillText('🎉',g.W-g.margin/2,g.H/2);}
-    if(template==='easter'){ctx.font='38px sans-serif';ctx.fillText('🐣  🌷  🐰',g.W/2,48);}
-    if(template==='valentine'){ctx.font='38px sans-serif';ctx.fillText('♥  ♡  ♥',g.W/2,48);}
-    if(template==='theater'||g.layout==='theater'){ctx.fillStyle=accent;ctx.font='700 22px "DM Sans"';ctx.fillText('★  ★  ★',g.W/2,47);}
+    const border=(color,width=8,inset=20)=>{ctx.strokeStyle=color;ctx.lineWidth=width;ctx.strokeRect(inset,inset,W-inset*2,H-inset*2);};
+    const dots=(color,step=34,r=5)=>{ctx.fillStyle=color;for(let y=18;y<H;y+=step)for(let x=18;x<W;x+=step)if(x<42||x>W-42){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}};
+    if(template==='theater'){
+      // Hollywood: dark red film frame, marquee, stars and film-reel details.
+      ctx.fillStyle='#5b0712';ctx.fillRect(0,0,W,H);border('#f5dfbd',12,16);border('#a71927',26,42);
+      ctx.fillStyle='#f8e9d8';roundedRect(ctx,86,28,W-172,94,22);ctx.fill();
+      ctx.fillStyle='#a71927';ctx.font='900 44px "DM Sans"';ctx.fillText((val('titleText').trim()||'HOLLYWOOD').toUpperCase(),W/2,76);
+      for(let x=105;x<W-95;x+=42){ctx.fillStyle='#f6d27d';ctx.beginPath();ctx.arc(x,40,5,0,Math.PI*2);ctx.fill();}
+      // Film perforations on both rails.
+      ctx.fillStyle='#fff2dc';for(let y=170;y<H-180;y+=76){roundedRect(ctx,53,y,24,40,5);ctx.fill();roundedRect(ctx,W-77,y,24,40,5);ctx.fill();}
+      drawStar(ctx,88,160,42,20,'#d92535','#f5d7a2');drawStar(ctx,W-88,160,42,20,'#d92535','#f5d7a2');
+      ctx.fillStyle='#f8e9d8';roundedRect(ctx, W/2-150,H-132,300,78,14);ctx.fill();
+      ctx.fillStyle='#8d1420';ctx.font='900 30px "DM Sans"';ctx.fillText('★  ADMIT ONE  ★',W/2,H-92);
+      ctx.fillStyle='#f4d7a0';ctx.font='700 18px "Roboto Mono"';ctx.fillText('SPECIAL PREMIERE · PHOTO BOOTH',W/2,H-34);
+      // Side film-strip accents.
+      ctx.strokeStyle='#f6dfbd';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(95,230);ctx.lineTo(95,H-205);ctx.moveTo(W-95,230);ctx.lineTo(W-95,H-205);ctx.stroke();
+    }else if(template==='ticket'){
+      ctx.fillStyle='#fff2e4';ctx.fillRect(0,0,W,H);border('#a52d36',9,22);border('#e5a9a0',3,38);
+      ctx.fillStyle='#a52d36';ctx.font='900 34px "DM Sans"';ctx.fillText('✦  '+(val('titleText').trim()||'MEMORY TICKET').toUpperCase()+'  ✦',W/2,58);
+      ctx.strokeStyle='#a52d36';ctx.lineWidth=3;ctx.setLineDash([12,9]);ctx.beginPath();ctx.moveTo(58,104);ctx.lineTo(W-58,104);ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle='#a52d36';for(let y=150;y<H-130;y+=70){ctx.beginPath();ctx.arc(18,y,18,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(W-18,y,18,0,Math.PI*2);ctx.fill();}
+      ctx.fillStyle='#7d2630';ctx.font='700 17px "Roboto Mono"';ctx.fillText('ADMIT ONE  ·  KEEP THIS MOMENT',W/2,H-75);
+      ctx.font='600 14px "Roboto Mono"';ctx.fillText('NO. 0003     ROW A     SEAT 01',W/2,H-42);
+    }else if(template==='christmas'){
+      ctx.fillStyle='#174b36';ctx.fillRect(0,0,W,H);border('#e8c982',10,18);border('#bd3039',4,34);
+      ctx.strokeStyle='#d9b86c';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(48,120);ctx.bezierCurveTo(190,25,W-190,25,W-48,120);ctx.stroke();
+      for(let x=65;x<W-45;x+=85){drawStar(ctx,x,94,18,8,['#f8e7b1','#c83d43','#f3f0d7'][Math.floor(x/85)%3]);}
+      ctx.fillStyle='#fff2d8';ctx.font='700 24px "DM Sans"';ctx.fillText('✧  '+(val('titleText').trim()||'SEASON OF JOY').toUpperCase()+'  ✧',W/2,H-92);
+      ctx.font='58px sans-serif';ctx.fillText('❄     🎄     ❄',W/2,H-43);
+      for(let i=0;i<18;i++){const x=(i*137+43)%W,y=(i*211+155)%H;ctx.fillStyle='#ffffff99';ctx.beginPath();ctx.arc(x,y,3+(i%3),0,Math.PI*2);ctx.fill();}
+    }else if(template==='birthday'){
+      ctx.fillStyle='#fff0d5';ctx.fillRect(0,0,W,H);border('#8b58a6',9,20);
+      const colors=['#f08baf','#6bbad1','#f3c44f','#9b82c8'];for(let i=0;i<28;i++){const x=(i*97+23)%W,y=(i*173+18)%H;ctx.save();ctx.translate(x,y);ctx.rotate(i*.37);ctx.fillStyle=colors[i%4];ctx.fillRect(-5,-13,10,26);ctx.restore();}
+      ctx.strokeStyle='#8b58a6';ctx.lineWidth=5;for(let x=110;x<W-80;x+=170){ctx.beginPath();ctx.moveTo(x,30);ctx.quadraticCurveTo(x-25,85,x,125);ctx.stroke();ctx.fillStyle=colors[Math.floor(x/170)%4];ctx.beginPath();ctx.arc(x,45,22,0,Math.PI*2);ctx.fill();}
+      ctx.fillStyle='#663b86';ctx.font='800 24px "DM Sans"';ctx.fillText((val('titleText').trim()||'LET’S CELEBRATE!').toUpperCase(),W/2,H-65);
+      ctx.font='42px sans-serif';ctx.fillText('🎉  🎂  🎈',W/2,H-112);
+    }else if(template==='easter'){
+      ctx.fillStyle='#f5eafa';ctx.fillRect(0,0,W,H);border('#9c83b8',7,22);border('#d8b6d1',3,38);
+      ctx.fillStyle='#8a6c9f';ctx.font='700 22px "DM Sans"';ctx.fillText((val('titleText').trim()||'SPRING MEMORIES').toUpperCase(),W/2,56);
+      for(let x=70;x<W-40;x+=100){ctx.font='34px sans-serif';ctx.fillText(['🌷','🌼','🐣','🌸'][Math.floor(x/100)%4],x,105);}
+      ctx.font='42px sans-serif';ctx.fillText('🐰   🥚   🌷',W/2,H-62);
+      ctx.fillStyle='#76598d';ctx.font='700 20px "DM Sans"';ctx.fillText('UMA PÁSCOA ESPECIAL',W/2,H-108);
+    }else if(template==='valentine'){
+      ctx.fillStyle='#fae3e8';ctx.fillRect(0,0,W,H);border('#c74d72',8,20);
+      for(let i=0;i<18;i++){const x=(i*131+45)%W,y=(i*197+130)%H;drawHeart(ctx,x,y,18+(i%3)*8,i%2?'#e58aa5':'#c74d72');}
+      ctx.fillStyle='#8d294b';ctx.font='700 23px "DM Sans"';ctx.fillText((val('titleText').trim()||'MADE WITH LOVE').toUpperCase(),W/2,58);
+      ctx.font='36px sans-serif';ctx.fillText('♥   ♡   ♥',W/2,H-68);
+    }else if(template==='retro'){
+      ctx.fillStyle='#272532';ctx.fillRect(0,0,W,H);border('#e4cda6',10,22);border('#b85a43',4,40);
+      ctx.strokeStyle='#e4cda6';ctx.lineWidth=3;for(let y=130;y<H-120;y+=28){ctx.globalAlpha=.16;ctx.beginPath();ctx.moveTo(44,y);ctx.lineTo(W-44,y);ctx.stroke();}ctx.globalAlpha=1;
+      ctx.fillStyle='#e4cda6';ctx.font='900 30px "Roboto Mono"';ctx.fillText((val('titleText').trim()||'GOOD TIMES / 1990s').toUpperCase(),W/2,62);
+      ctx.font='40px sans-serif';ctx.fillText('✦  ✷  ✦',W/2,H-62);
+      ctx.font='700 16px "Roboto Mono"';ctx.fillText('ONE ROLL · THREE MEMORIES',W/2,H-105);
+    }else if(template==='pink'){
+      ctx.fillStyle='#dda0a0';ctx.fillRect(0,0,W,H);border('#4d078c',5,18);
+      ctx.fillStyle='#28d7ef';ctx.font='700 19px "DM Sans"';ctx.fillText('MINHA CABINE · PHOTO STRIP',W/2,48);
+      ctx.fillStyle='#4d078c';ctx.font='900 31px "DM Sans"';ctx.fillText((val('titleText').trim()||'MOMENTOS ESPECIAIS').toUpperCase(),W/2,86);
+      ctx.font='40px sans-serif';ctx.fillText('✨',W/2,H-74);
+      ctx.fillStyle='#28d7ef';ctx.font='700 16px "DM Sans"';ctx.fillText('✳ FEITO PARA GUARDAR ✳',W/2,H-35);
+    }else{
+      ctx.fillStyle=ink;ctx.globalAlpha=.25;ctx.lineWidth=3;ctx.strokeRect(18,18,W-36,H-36);ctx.globalAlpha=1;
+      ctx.fillStyle=accent;ctx.font='34px sans-serif';ctx.fillText('✳  ✦  ✳',W/2,48);
+    }
     ctx.restore();
   }
   function drawDesign(){
@@ -53,19 +119,25 @@
     const frame=val('frameColor'),ink=val('textColor'),accent=val('accentColor'),template=val('template');
     ctx.fillStyle=frame;ctx.fillRect(0,0,W,H);drawDecor(g,template,ink,accent);
     ctx.textAlign='center';ctx.textBaseline='middle';
-    const small=val('smallText').trim()||'MINHA CABINE · PHOTO STRIP';ctx.fillStyle=accent;ctx.font=`700 ${horizontal?20:18}px "DM Sans"`;ctx.fillText(small,W/2,top/2-20);
-    const title=val('titleText').trim()||'MOMENTOS ESPECIAIS';ctx.fillStyle=ink;ctx.font=`600 ${horizontal?34:31}px "${val('fontFamily')}"`;ctx.fillText(title,W/2,top/2+20);
+    const title=val('titleText').trim()||'MOMENTOS ESPECIAIS';
+    if(template==='classic'){
+      const small=val('smallText').trim()||'MINHA CABINE · PHOTO STRIP';ctx.fillStyle=accent;ctx.font=`700 ${horizontal?20:18}px "DM Sans"`;ctx.fillText(small,W/2,top/2-20);
+      ctx.fillStyle=ink;ctx.font=`600 ${horizontal?34:31}px "${val('fontFamily')}"`;ctx.fillText(title,W/2,top/2+20);
+    }
     rects.forEach((r,i)=>{const radius=val('photoShape')==='square'?0:val('photoShape')==='round'?30:13;ctx.save();ctx.fillStyle='#00000018';roundedRect(ctx,r.x-5,r.y-5,r.w+10,r.h+10,radius+4);ctx.fill();ctx.restore();if(photos[i])drawPhoto(photos[i],r,i);else{ctx.fillStyle=ink+'12';roundedRect(ctx,r.x,r.y,r.w,r.h,radius);ctx.fill();ctx.strokeStyle=ink+'55';ctx.setLineDash([10,8]);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=ink+'88';ctx.font='600 28px "DM Sans"';ctx.fillText(`FOTO ${i+1}`,r.x+r.w/2,r.y+r.h/2);}
       if(layout==='polaroid'){ctx.strokeStyle=ink+'55';ctx.lineWidth=7;ctx.strokeRect(r.x-5,r.y-5,r.w+10,r.h+10);}
     });
     if(layout==='theater'){ctx.fillStyle=ink;ctx.font=`700 ${horizontal?20:24}px "Roboto Mono"`;ctx.fillText('SAVE THE BEST MOMENT  ★  SAVE THE BEST MOMENT',W/2,H-bottom+30);}
     const footerY=H-bottom+10, emoji=val('emojiText').trim(),titleSize=Number(val('fontSize'))*(horizontal?1.15:1.25);
     if(emoji){ctx.fillStyle=accent;ctx.font=`${horizontal?45:52}px "DM Sans"`;ctx.fillText(emoji,W/2,footerY+24);}
-    ctx.fillStyle=ink;ctx.font=`${titleSize}px "${val('fontFamily')}"`;const titleLines=wrapText(title,W-margin*2-30,ctx.font).slice(0,2);const nameY=footerY+(emoji?80:40);titleLines.forEach((line,i)=>ctx.fillText(line,W/2,nameY+i*titleSize*1.12));
-    const msg=val('messageText').trim();ctx.fillStyle=ink;ctx.globalAlpha=.8;ctx.font=`500 ${horizontal?21:23}px "DM Sans"`;wrapText(msg,W-margin*2-35,ctx.font).slice(0,2).forEach((line,i)=>ctx.fillText(line,W/2,nameY+titleLines.length*titleSize*1.12+18+i*29));ctx.globalAlpha=1;
+    let nameY=footerY+(emoji?80:40);
+    if(template==='classic'||template==='pink'){
+      ctx.fillStyle=ink;ctx.font=`${titleSize}px "${val('fontFamily')}"`;const titleLines=wrapText(title,W-margin*2-30,ctx.font).slice(0,2);titleLines.forEach((line,i)=>ctx.fillText(line,W/2,nameY+i*titleSize*1.12));nameY+=titleLines.length*titleSize*1.12;
+    }
+    const msg=val('messageText').trim();ctx.fillStyle=ink;ctx.globalAlpha=.8;ctx.font=`500 ${horizontal?21:23}px "DM Sans"`;wrapText(msg,W-margin*2-35,ctx.font).slice(0,2).forEach((line,i)=>ctx.fillText(line,W/2,nameY+18+i*29));ctx.globalAlpha=1;
     ctx.fillStyle=accent;ctx.font=`700 ${horizontal?15:17}px "DM Sans"`;ctx.fillText('✳  FEITO PARA GUARDAR  ✳',W/2,H-margin-22);
     drawLayers();
-    if(frameOverlay){ctx.save();ctx.globalAlpha=Number(val('overlayOpacity')||100)/100;ctx.drawImage(frameOverlay,0,0,W,H);ctx.restore();}
+    if(frameOverlay){ctx.save();ctx.globalAlpha=Number(val('overlayOpacity')||100)/100;const scale=Math.min(W/frameOverlay.naturalWidth,H/frameOverlay.naturalHeight),ow=frameOverlay.naturalWidth*scale,oh=frameOverlay.naturalHeight*scale;ctx.drawImage(frameOverlay,(W-ow)/2,(H-oh)/2,ow,oh);ctx.restore();}
     $('resultHint').textContent=photos.every(Boolean)?'Sua tira está pronta! Arraste as fotos e os enfeites para ajustar antes de salvar.':`${photos.filter(Boolean).length} de 3 fotografias capturadas.`;
     $('downloadButton').disabled=!photos.every(Boolean);$('downloadButtonBottom').disabled=!photos.every(Boolean);
   }
@@ -104,21 +176,22 @@
   // Moldura PNG transparente: processada localmente e aplicada sobre a composição.
   $('frameOverlayInput').addEventListener('change',e=>{
     const file=e.target.files?.[0];if(!file)return;
-    if(file.type!=='image/png'){notify('Escolha um arquivo PNG.');e.target.value='';return;}
-    if(file.size>12*1024*1024){notify('O arquivo deve ter no máximo 12 MB.');e.target.value='';return;}
-    const reader=new FileReader();
-    reader.onload=()=>{
-      const img=new Image();
-      img.onload=()=>{
-        frameOverlay=img;$('clearFrameOverlay').disabled=false;
-        $('overlayStatus').textContent=`Moldura carregada: ${file.name} (${img.naturalWidth} × ${img.naturalHeight}).`;
-        drawDesign();notify('Moldura PNG aplicada! Confira o encaixe na prévia.');
-      };
-      img.onerror=()=>notify('Não foi possível abrir esta imagem PNG.');
-      img.src=reader.result;
+    const ext=(file.name.split('.').pop()||'').toLowerCase();
+    const knownImage=/^(image\/(png|jpeg|webp|gif|bmp|avif|heic|heif))$/.test(file.type)||['png','jpg','jpeg','webp','gif','bmp','avif','heic','heif'].includes(ext);
+    if(!knownImage){notify('Selecione uma imagem da galeria (PNG, JPG, WEBP ou outro formato de imagem).');e.target.value='';return;}
+    if(file.size>20*1024*1024){notify('A imagem deve ter no máximo 20 MB.');e.target.value='';return;}
+    const objectUrl=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{
+      frameOverlay=img;$('clearFrameOverlay').disabled=false;
+      $('overlayStatus').textContent=`Imagem carregada: ${file.name} (${img.naturalWidth} × ${img.naturalHeight}). Para molduras com fotos visíveis por baixo, use PNG ou WEBP transparente.`;
+      drawDesign();notify('Imagem aplicada! Confira o encaixe na prévia.');URL.revokeObjectURL(objectUrl);
     };
-    reader.onerror=()=>notify('Não foi possível ler o arquivo.');
-    reader.readAsDataURL(file);
+    img.onerror=()=>{
+      URL.revokeObjectURL(objectUrl);
+      notify('Este formato não pôde ser aberto pelo navegador. Converta a imagem para PNG ou JPG e tente novamente.');
+      $('overlayStatus').textContent='Não foi possível abrir esta imagem. Tente PNG, JPG ou WEBP.';
+    };
+    img.src=objectUrl;
   });
   $('clearFrameOverlay').addEventListener('click',()=>{
     frameOverlay=null;$('frameOverlayInput').value='';$('clearFrameOverlay').disabled=true;

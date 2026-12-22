@@ -69,3 +69,16 @@ Novidades:
 5. Baixe a tira normalmente. A moldura será incorporada ao PNG final.
 
 Recomendação: crie a moldura na mesma proporção da composição final (vertical 760 × 1500 ou horizontal 1500 × 760) para obter o melhor encaixe. A imagem é carregada no próprio navegador e não é enviada para servidor.
+
+
+## Minha Cabine 4.0 — atualização visual e importação de imagens
+
+- Cada tema ganhou decoração própria: Hollywood, ticket, Natal, aniversário, Páscoa, Dia dos Namorados, retrô, rosa e clássico.
+- O seletor de moldura agora aceita imagens do dispositivo em vez de filtrar somente PNG.
+- Formatos comuns como PNG, JPG/JPEG, WEBP, GIF, BMP e AVIF são aceitos quando o navegador consegue decodificá-los. HEIC/HEIF depende do suporte do navegador/dispositivo.
+- O arquivo é processado localmente no navegador e não é enviado a um servidor.
+- A arte importada mantém sua proporção e é centralizada sobre a composição.
+- PNG/WEBP com transparência são recomendados para molduras com janelas; JPG funciona como uma imagem completa sobre a tira.
+
+### Atualizar o deploy
+Substitua `index.html`, `styles.css`, `app.js` e `README.md` no repositório conectado à Vercel e aguarde a nova implantação.

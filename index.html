@@ -48,13 +48,13 @@
       </div>
       <div class="subpanel">
         <div class="subheading"><b>Sua própria moldura PNG</b><span>Sobreponha uma arte transparente</span></div>
-        <p class="helper">Envie um PNG com fundo transparente e áreas vazadas onde as fotos devem aparecer. A arte será aplicada por cima da composição.</p>
+        <p class="helper">Envie uma imagem do seu dispositivo. PNG ou WEBP transparente é ideal para deixar as fotos aparecerem por baixo; JPG também pode ser usado como arte completa.</p>
         <div class="sticker-row">
           <label class="button button-outline file-button" for="frameOverlayInput">Escolher moldura PNG</label>
-          <input id="frameOverlayInput" type="file" accept="image/png,.png" hidden>
+          <input id="frameOverlayInput" type="file" accept="image/*" hidden>
           <button class="button button-outline" id="clearFrameOverlay" disabled>Remover moldura</button>
         </div>
-        <label class="field">Opacidade da moldura <output id="overlayOpacityValue">100%</output><input type="range" id="overlayOpacity" min="10" max="100" value="100"></label>
+        <label class="field">Opacidade da arte <output id="overlayOpacityValue">100%</output><input type="range" id="overlayOpacity" min="10" max="100" value="100"></label>
         <p class="helper" id="overlayStatus" aria-live="polite">Nenhuma moldura personalizada carregada.</p>
       </div>
       <div class="editor-grid">
