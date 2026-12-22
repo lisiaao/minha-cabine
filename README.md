@@ -52,3 +52,9 @@ Para que as fotografias apareçam através das aberturas, a moldura deve ser PNG
 - Aplicação sem backend, sem autenticação e sem banco de dados.
 - A sessão e as imagens ficam apenas na memória da página; ao atualizar/fechar, as fotos não são persistidas.
 - A composição final é desenhada em Canvas 2D e exportada como PNG.
+
+
+## Minha Cabine 6.1 — correção de renderização
+- Corrigido o modelo Polaroid: o desenho do cartão não cobre mais as fotografias.
+- Contornos decorativos agora são aplicados sem pintar sobre a área útil das fotos.
+- Mantidos captura, upload, temas, layouts, textos, emojis, camadas, moldura externa e exportação PNG.

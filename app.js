@@ -146,7 +146,16 @@
       for(let x=100;x<W-70;x+=Math.max(150,W/5)){star(x,82,24,accent);}
       ctx.strokeStyle=ink;ctx.lineWidth=13;ctx.strokeRect(32,32,W-64,H-64);
     } else if(layout==="polaroid"){
-      rects.forEach(r=>{ctx.fillStyle="#fff";ctx.fillRect(r.x-15,r.y-15,r.w+30,r.h+48);ctx.strokeStyle="#d9d2ca";ctx.lineWidth=3;ctx.strokeRect(r.x-15,r.y-15,r.w+30,r.h+48);});
+      // As fotos já foram renderizadas. Nunca preencher o interior do cartão aqui,
+      // pois isso cobriria as fotografias. Desenhar apenas contornos e a faixa inferior.
+      rects.forEach(r=>{
+        ctx.fillStyle="#fff";
+        ctx.fillRect(r.x-10,r.y+r.h+2,r.w+20,42);
+        ctx.strokeStyle="#d9d2ca";ctx.lineWidth=3;
+        ctx.strokeRect(r.x-12,r.y-12,r.w+24,r.h+58);
+        ctx.strokeStyle="#ffffff";ctx.lineWidth=5;
+        ctx.strokeRect(r.x-5,r.y-5,r.w+10,r.h+10);
+      });
     } else if(layout==="collage"){
       ctx.fillStyle=accent;for(let i=0;i<18;i++){const x=(i*127+37)%W,y=(i*193+70)%H;star(x,y,8+(i%3)*3,accent);}
       ctx.strokeStyle=ink;ctx.lineWidth=4;ctx.setLineDash([12,8]);ctx.strokeRect(34,34,W-68,H-68);ctx.setLineDash([]);
@@ -232,6 +241,14 @@
       }
     });
     drawThemeDecor(g,$v("template"));
+    // Contornos de acabamento são desenhados sem preencher a área útil das fotos.
+    rects.forEach((r,i)=>{
+      ctx.save();
+      ctx.strokeStyle=$v("accentColor")||"#c96f83";
+      ctx.lineWidth=layout==="theater"?7:4;
+      ctx.strokeRect(r.x-2,r.y-2,r.w+4,r.h+4);
+      ctx.restore();
+    });
     // A arte enviada é a camada superior da moldura; os pixels transparentes revelam as fotos.
     if(overlayImage){
       ctx.save();ctx.globalAlpha=Number($v("overlayOpacity")||100)/100;ctx.drawImage(overlayImage,0,0,W,H);ctx.restore();
