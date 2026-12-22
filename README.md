@@ -1,61 +1,46 @@
-# Minha Cabine 5.0
+# Minha Cabine — atualização corretiva 5.1
 
 Aplicativo web de cabine fotográfica. Captura três fotos pela câmera do navegador, permite ajustar o enquadramento, personalizar a composição e exportar em PNG. As fotografias são processadas localmente no navegador.
 
-## Arquivos do projeto
-
+## Arquivos
 - `index.html` — estrutura e controles.
 - `styles.css` — identidade visual e layout responsivo.
-- `app.js` — câmera, captura, modelos, composição, camadas e exportação.
+- `app.js` — câmera, captura, composição, modelos, camadas e exportação.
 
-## Novidades da versão 5.0
+## Correções desta atualização
+- Corrigido o redesenho ao alterar seletores: os controles agora respondem a `input` e `change`, inclusive em navegadores móveis.
+- O título, a mensagem, o texto pequeno e o emoji são desenhados em áreas reservadas da tira, sem depender de um único tema.
+- Removida a duplicação de títulos entre a decoração do tema e o desenho geral.
+- Os modelos mantêm suas decorações, mas usam as cores selecionadas pelo usuário em bordas e detalhes principais.
+- Os formatos Tira clássica, Ticket, Cartaz de cinema e Polaroid agora alteram margens, espaçamento e posicionamento das três fotos, além da decoração.
+- Textos e emojis adicionados livremente ficam na camada superior, inclusive quando há uma moldura importada.
+- Mantidos captura de três fotos, reenquadramento, zoom, câmera, modelos temáticos e exportação PNG.
 
-- Reservas maiores para cabeçalhos, laterais e rodapés nos temas decorados.
-- Ajustes de geometria para que fotografias não cubram os enfeites laterais de Hollywood, tickets e temas comemorativos.
-- Remoção de títulos/elementos automáticos duplicados que provocavam textos e emojis sobrepostos.
-- Textos de dedicatória passam a ocupar uma faixa inferior reservada, sem disputar o mesmo espaço com os títulos decorativos dos temas.
-- Emojis e textos livres continuam sendo adicionados como elementos independentes, arrastáveis e redimensionáveis.
-- Molduras importadas são aplicadas em camada frontal e ajustadas ao canvas completo.
-- Verificação de transparência na imagem importada. O editor avisa quando o arquivo não tem áreas transparentes detectáveis ou quando sua proporção difere da composição.
-- Mantida a captura de três fotos, o ajuste de zoom/posição, os modelos prontos, a orientação vertical/horizontal e a exportação PNG.
+## Como testar
+1. Ative a câmera e capture as três fotos.
+2. Altere o título e confira a prévia.
+3. Digite uma mensagem e um emoji e confira se aparecem no rodapé.
+4. Adicione um texto livre e um emoji livre; arraste-os para posições diferentes.
+5. Alterne entre Tira clássica, Ticket, Cartaz de cinema e Polaroid. A área das fotos e a composição devem mudar.
+6. Alterne vertical/horizontal e teste cores, fonte, tamanho e espaçamento.
+7. Baixe o PNG e compare com a prévia.
 
 ## Executar localmente
-
-A câmera exige um contexto seguro (`https://`) ou `localhost`. Não abra o arquivo HTML diretamente com `file://`.
-
-Com Python instalado, dentro da pasta do projeto execute:
+A câmera exige HTTPS ou `localhost`. Dentro da pasta do projeto, execute:
 
 ```bash
 python -m http.server 8000
 ```
 
-Abra `http://localhost:8000` no navegador.
+Abra `http://localhost:8000`.
 
-## Atualizar no GitHub e Vercel
+## Publicar na Vercel via GitHub
+1. Baixe e extraia o ZIP desta atualização.
+2. No repositório `minha-cabine`, substitua `index.html`, `styles.css`, `app.js` e `README.md` pelos arquivos desta pasta.
+3. Faça commit na branch conectada à Vercel (normalmente `main`).
+4. Aguarde o deploy terminar e atualize o site no navegador. Se necessário, faça uma atualização forçada da página para limpar o cache.
 
-1. Faça backup ou crie uma branch antes de substituir os arquivos.
-2. Abra o repositório `minha-cabine` no GitHub.
-3. Substitua `index.html`, `app.js`, `styles.css` e `README.md` pelos arquivos desta versão.
-4. Faça commit das alterações na branch usada pela Vercel (normalmente `main`).
-5. A Vercel iniciará uma nova implantação automaticamente se o repositório estiver conectado.
-6. Aguarde o status **Ready** e atualize o site no navegador. Se necessário, faça uma atualização forçada/limpe o cache.
-
-Não é necessário configurar build ou instalar dependências: este é um projeto estático.
-
-## Como usar uma moldura própria do dispositivo
-
-1. Prepare uma moldura em PNG ou WEBP com transparência real.
-2. As áreas onde as fotografias devem aparecer precisam estar realmente transparentes (canal alfa igual a zero). Um quadriculado desenhado na imagem não é transparência.
-3. Use a mesma proporção da prévia: vertical 760 × 1500 ou horizontal 1500 × 760.
-4. No editor, escolha a imagem no campo de moldura personalizada.
-5. Confira a mensagem de transparência e proporção exibida pelo aplicativo.
-6. Ajuste a opacidade e salve a composição.
-
-**Importante:** imagens JPG não suportam transparência. PNG/WEBP com fundo realmente transparente são recomendados para molduras com janelas. A arte é aplicada por cima das fotos; por isso, a abertura transparente é o que permite enxergar as fotografias.
-
-## Privacidade
-
-- As fotografias e a moldura são processadas localmente no navegador.
-- Nenhuma fotografia é enviada a um servidor pelo aplicativo.
-- Ao fechar ou atualizar a página, as fotos em memória são perdidas. Salve a composição antes de sair.
-- O acesso à câmera depende da permissão concedida pelo usuário e de HTTPS (ou localhost).
+## Observações
+- As fotos ficam na memória da página e não são enviadas a um servidor.
+- Fechar ou atualizar a página apaga as fotos da sessão; baixe a tira antes de sair.
+- Molduras importadas com janelas para as fotos precisam ter transparência verdadeira (PNG/WEBP). JPG não possui transparência.
