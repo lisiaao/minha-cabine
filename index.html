@@ -1,90 +1,46 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#24243b">
-  <meta name="description" content="Minha Cabine — tire três fotos, personalize sua tira e guarde o momento.">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#24243b"><meta name="description" content="Minha Cabine — tire três fotos, personalize sua tira e guarde o momento.">
   <title>Minha Cabine</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Pacifico&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Pacifico&family=Roboto+Mono:wght@400;500&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#inicio" aria-label="Minha Cabine início"><span class="brand-mark">✳</span><span>Minha <b>Cabine</b></span></a>
-    <span class="top-note">SEU MOMENTO, DO SEU JEITO</span>
-  </header>
-
-  <main class="shell" id="inicio">
-    <section class="intro">
-      <p class="eyebrow">PHOTOBOOTH DIGITAL</p>
-      <h1>Um clique.<br><em>Uma memória.</em></h1>
-      <p class="intro-copy">Prepare a pose, reúna quem você gosta e crie uma tira de fotos só sua.</p>
-      <div class="step-line"><span class="step-dot active">1</span><span></span><span class="step-dot">2</span><span></span><span class="step-dot">3</span><small>CAPTURAR · PERSONALIZAR · SALVAR</small></div>
-    </section>
-
-    <section class="workspace">
-      <div class="capture-card panel">
-        <div class="section-heading"><div><p class="eyebrow">ETAPA 01</p><h2>Sua sessão</h2></div><span class="counter" id="photoCounter">0/3 fotos</span></div>
-        <div class="camera-stage" id="cameraStage">
-          <video id="camera" autoplay playsinline muted></video>
-          <div class="camera-placeholder" id="cameraPlaceholder"><div class="camera-icon">◎</div><b>Sua câmera aparecerá aqui</b><span>Permita o acesso à câmera para começar.</span></div>
-          <div class="countdown" id="countdown" hidden>3</div>
-          <div class="camera-label" id="cameraLabel">CÂMERA DESATIVADA</div>
-        </div>
-        <div class="camera-actions">
-          <button class="button button-dark" id="startCamera">Ativar câmera</button>
-          <button class="button button-primary" id="startSession" disabled>Começar sessão <span>→</span></button>
-        </div>
-        <p class="helper" id="cameraMessage" aria-live="polite">Dica: use a câmera frontal para uma selfie ou a traseira para fotografar outras pessoas.</p>
-        <div class="shots" id="shots">
-          <div class="shot"><div class="shot-empty">01</div><span>Foto 1</span><button data-retake="0" disabled>Refazer</button></div>
-          <div class="shot"><div class="shot-empty">02</div><span>Foto 2</span><button data-retake="1" disabled>Refazer</button></div>
-          <div class="shot"><div class="shot-empty">03</div><span>Foto 3</span><button data-retake="2" disabled>Refazer</button></div>
-        </div>
+<header class="topbar"><a class="brand" href="#inicio"><span class="brand-mark">✳</span><span>Minha <b>Cabine</b></span></a><span class="top-note">SEU MOMENTO, DO SEU JEITO</span></header>
+<main class="shell" id="inicio">
+  <section class="intro"><p class="eyebrow">PHOTOBOOTH DIGITAL</p><h1>Um clique.<br><em>Uma memória.</em></h1><p class="intro-copy">Prepare a pose, reúna quem você gosta e crie uma tira de fotos só sua.</p><div class="step-line"><span class="step-dot active">1</span><span></span><span class="step-dot">2</span><span></span><span class="step-dot">3</span><small>CAPTURAR · PERSONALIZAR · SALVAR</small></div></section>
+  <section class="workspace">
+    <div class="capture-card panel">
+      <div class="section-heading"><div><p class="eyebrow">ETAPA 01</p><h2>Sua sessão</h2></div><span class="counter" id="photoCounter">0/3 fotos</span></div>
+      <div class="camera-stage" id="cameraStage"><video id="camera" autoplay playsinline muted></video><div class="camera-placeholder" id="cameraPlaceholder"><div class="camera-icon">◎</div><b>Sua câmera aparecerá aqui</b><span>Permita o acesso à câmera para começar.</span></div><div class="countdown" id="countdown" hidden>3</div><div class="camera-label" id="cameraLabel">CÂMERA DESATIVADA</div></div>
+      <div class="camera-actions"><button class="button button-dark" id="startCamera">Ativar câmera</button><button class="button button-primary" id="startSession" disabled>Começar sessão <span>→</span></button></div>
+      <p class="helper" id="cameraMessage" aria-live="polite">Dica: use a câmera frontal para uma selfie ou a traseira para fotografar outras pessoas.</p>
+      <div class="shots" id="shots"><div class="shot"><div class="shot-empty">01</div><span>Foto 1</span><button data-retake="0" disabled>Refazer</button></div><div class="shot"><div class="shot-empty">02</div><span>Foto 2</span><button data-retake="1" disabled>Refazer</button></div><div class="shot"><div class="shot-empty">03</div><span>Foto 3</span><button data-retake="2" disabled>Refazer</button></div></div>
+    </div>
+    <div class="editor-card panel">
+      <div class="section-heading"><div><p class="eyebrow">ETAPA 02</p><h2>Crie sua tira</h2></div><span class="live-tag">● EDITOR</span></div>
+      <div class="editor-grid">
+        <label class="field full">Modelos prontos<select id="template"><option value="classic">Clássico elegante</option><option value="pink">Momentos especiais</option><option value="ticket">Ingresso de cinema</option><option value="theater">Theater show</option><option value="christmas">Natal mágico</option><option value="birthday">Aniversário</option><option value="easter">Páscoa encantada</option><option value="valentine">Dia dos namorados</option><option value="retro">Retrô anos 90</option></select></label>
+        <label class="field">Formato da moldura<select id="layout"><option value="strip">Tira clássica</option><option value="ticket">Ingresso / ticket</option><option value="theater">Cartaz de cinema</option><option value="polaroid">Polaroid</option></select></label>
+        <label class="field">Orientação<select id="orientation"><option value="vertical">Vertical</option><option value="horizontal">Horizontal</option></select></label>
+        <label class="field">Cor da moldura<input type="color" id="frameColor" value="#f4eee5"></label><label class="field">Cor do texto<input type="color" id="textColor" value="#29283b"></label><label class="field">Cor de destaque<input type="color" id="accentColor" value="#c96f83"></label>
+        <label class="field full">Nome ou título<input type="text" id="titleText" maxlength="42" value="Nossos momentos" placeholder="Ex.: Joelmir & Bianca"></label>
+        <label class="field">Fonte<select id="fontFamily"><option value="DM Sans">Moderna · DM Sans</option><option value="Playfair Display">Elegante · Playfair</option><option value="Pacifico">Manuscrita · Pacifico</option><option value="Roboto Mono">Máquina · Mono</option><option value="Cormorant Garamond">Clássica · Cormorant</option></select></label>
+        <label class="field">Tamanho do título <output id="fontSizeValue">34 px</output><input type="range" id="fontSize" min="18" max="58" value="34"></label>
+        <label class="field full">Mensagem, data ou dedicatória<textarea id="messageText" rows="2" maxlength="100" placeholder="Ex.: Um dia para guardar no coração"></textarea></label>
+        <label class="field">Emoji<input type="text" id="emojiText" maxlength="8" value="♡" placeholder="♡ ✨ 🌷"></label><label class="field">Estilo das fotos<select id="photoShape"><option value="square">Cantos retos</option><option value="soft" selected>Cantos suaves</option><option value="round">Cantos arredondados</option></select></label>
+        <label class="field full">Espaçamento entre fotos <output id="gapValue">12 px</output><input type="range" id="photoGap" min="2" max="28" value="12"></label>
+        <label class="field full">Texto pequeno / assinatura<input type="text" id="smallText" maxlength="42" placeholder="Ex.: PHOTOBOOTH · EDIÇÃO ESPECIAL"></label>
       </div>
-
-      <div class="editor-card panel">
-        <div class="section-heading"><div><p class="eyebrow">ETAPA 02</p><h2>Crie sua tira</h2></div><span class="live-tag">● EDITOR</span></div>
-        <div class="editor-grid">
-          <label class="field full">Modelo da tira
-            <select id="orientation"><option value="vertical">Vertical — cabine clássica</option><option value="horizontal">Horizontal — faixa panorâmica</option></select>
-          </label>
-          <label class="field">Tema
-            <select id="theme"><option value="clean">Minimalista</option><option value="vintage">Vintage</option><option value="romantic">Romântico</option><option value="party">Colorido</option><option value="night">Noturno</option><option value="custom">Personalizado</option></select>
-          </label>
-          <label class="field">Cor da moldura<input type="color" id="frameColor" value="#f4eee5"></label>
-          <label class="field">Cor do texto<input type="color" id="textColor" value="#29283b"></label>
-          <label class="field">Cor de destaque<input type="color" id="accentColor" value="#c96f83"></label>
-          <label class="field full">Nome ou título<input type="text" id="titleText" maxlength="42" value="Nossos momentos" placeholder="Ex.: Joelmir & Bianca"></label>
-          <label class="field">Fonte
-            <select id="fontFamily"><option value="DM Sans">Moderna · DM Sans</option><option value="Playfair Display">Elegante · Playfair</option><option value="Pacifico">Manuscrita · Pacifico</option><option value="Roboto Mono">Máquina · Mono</option></select>
-          </label>
-          <label class="field">Tamanho do título <output id="fontSizeValue">34 px</output><input type="range" id="fontSize" min="18" max="58" value="34"></label>
-          <label class="field full">Mensagem, data ou dedicatória<textarea id="messageText" rows="2" maxlength="100" placeholder="Ex.: Um dia para guardar no coração · 22.12.2026"></textarea></label>
-          <label class="field">Emoji ou símbolo<input type="text" id="emojiText" maxlength="8" value="♡" placeholder="♡ ✨ 🌷"></label>
-          <label class="field">Estilo das fotos
-            <select id="photoShape"><option value="square">Cantos retos</option><option value="soft" selected>Cantos suaves</option><option value="round">Cantos arredondados</option></select>
-          </label>
-          <label class="field full">Espaçamento entre fotos <output id="gapValue">12 px</output><input type="range" id="photoGap" min="2" max="28" value="12"></label>
-          <label class="field full">Detalhe adicional<input type="text" id="smallText" maxlength="35" placeholder="Ex.: PHOTOBOOTH · EDIÇÃO ESPECIAL"></label>
-        </div>
-        <div class="editor-actions"><button class="button button-outline" id="resetDesign">Restaurar tema</button><button class="button button-primary" id="downloadButton" disabled>Baixar minha tira ↓</button></div>
-        <p class="helper">A prévia é atualizada conforme você personaliza. As fotos ficam neste dispositivo enquanto a página estiver aberta.</p>
-      </div>
-    </section>
-
-    <section class="result-section panel">
-      <div class="section-heading"><div><p class="eyebrow">ETAPA 03</p><h2>Sua recordação</h2><p class="section-subtitle">Veja como ficará a imagem final.</p></div><span class="live-tag">PRÉ-VISUALIZAÇÃO</span></div>
-      <div class="preview-wrap"><canvas id="resultCanvas" aria-label="Prévia da tira de fotos"></canvas></div>
-      <div class="result-bottom"><span id="resultHint">Ative a câmera e tire suas três fotos para completar a tira.</span><button class="button button-primary" id="downloadButtonBottom" disabled>Salvar imagem PNG ↓</button></div>
-    </section>
-
-    <footer><span>MINHA CABINE ✳</span><span>Feito para guardar momentos especiais.</span></footer>
-  </main>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js"></script>
-</body>
-</html>
+      <div class="subpanel"><div class="subheading"><b>Posicione suas fotografias</b><span>Arraste diretamente na prévia</span></div><label class="field">Foto selecionada<select id="selectedPhoto"><option value="0">Foto 1</option><option value="1">Foto 2</option><option value="2">Foto 3</option></select></label><label class="field">Zoom da foto <output id="zoomValue">1,0×</output><input type="range" id="photoZoom" min="1" max="3" step="0.05" value="1"></label><button class="button button-outline small-button" id="centerPhoto">Centralizar foto selecionada</button></div>
+      <div class="subpanel"><div class="subheading"><b>Adesivos e elementos livres</b><span>Arraste os elementos na prévia</span></div><div class="sticker-row"><input id="stickerInput" type="text" maxlength="8" value="✨" aria-label="Emoji ou adesivo"><button class="button button-outline" id="addSticker">Adicionar emoji</button></div><div class="sticker-row"><input id="freeTextInput" type="text" maxlength="32" placeholder="Escreva um texto livre" aria-label="Texto livre"><button class="button button-outline" id="addFreeText">Adicionar texto</button></div><label class="field">Tamanho do elemento selecionado <output id="layerSizeValue">48 px</output><input type="range" id="layerSize" min="18" max="120" value="48"></label><div class="layer-actions"><button class="button button-outline small-button" id="deleteLayer" disabled>Excluir selecionado</button><button class="button button-outline small-button" id="clearLayers">Limpar elementos</button></div><p class="helper">Dica: adicione quantos emojis e textos quiser. Depois, arraste cada elemento para qualquer lugar da moldura.</p></div>
+      <div class="editor-actions"><button class="button button-outline" id="resetDesign">Restaurar tema</button><button class="button button-primary" id="downloadButton" disabled>Baixar minha tira ↓</button></div><p class="helper">As alterações aparecem na prévia. As fotografias permanecem neste dispositivo e não são enviadas para um servidor.</p>
+    </div>
+  </section>
+  <section class="result-section panel"><div class="section-heading"><div><p class="eyebrow">ETAPA 03</p><h2>Sua recordação</h2><p class="section-subtitle">Arraste as fotos para ajustar o enquadramento. Selecione emojis e textos para movê-los.</p></div><span class="live-tag">PRÉ-VISUALIZAÇÃO</span></div><div class="preview-wrap"><canvas id="resultCanvas" aria-label="Prévia interativa da tira de fotos"></canvas></div><div class="result-bottom"><span id="resultHint">Ative a câmera e tire suas três fotos para completar a tira.</span><button class="button button-primary" id="downloadButtonBottom" disabled>Salvar imagem PNG ↓</button></div></section>
+  <footer><span>MINHA CABINE ✳</span><span>Feito para guardar momentos especiais.</span></footer>
+</main><div class="toast" id="toast" role="status" aria-live="polite"></div><script src="app.js"></script>
+</body></html>

@@ -1,16 +1,16 @@
-# Minha Cabine ✳
+# Minha Cabine
 
-Aplicativo web de cabine fotográfica: captura três fotos pela câmera do navegador, permite personalizar a tira e exporta a composição completa em PNG. As imagens são processadas localmente no navegador; não são enviadas a um servidor.
+Aplicativo web de cabine fotográfica. Captura três fotos pela câmera do navegador, permite ajustar o enquadramento, personalizar a moldura e exportar a composição em PNG. As imagens são processadas localmente no navegador.
 
 ## Arquivos
 
-- `index.html` — estrutura e interface.
+- `index.html` — estrutura e controles da aplicação.
 - `styles.css` — identidade visual e layout responsivo.
-- `app.js` — câmera, temporizador, editor e montagem/exportação da imagem.
+- `app.js` — câmera, captura, editor, modelos, posicionamento e exportação.
 
 ## Executar localmente
 
-O acesso à câmera exige um contexto seguro (`HTTPS`) ou `localhost`. Não abra o `index.html` diretamente por `file://`.
+O acesso à câmera exige contexto seguro (`https://`) ou `localhost`. Não abra o arquivo HTML diretamente com `file://` para testar a câmera.
 
 Com Python instalado, dentro da pasta do projeto execute:
 
@@ -18,42 +18,35 @@ Com Python instalado, dentro da pasta do projeto execute:
 python -m http.server 8000
 ```
 
-Depois acesse `http://localhost:8000` no navegador.
+Abra `http://localhost:8000` no navegador. Para testar em outro dispositivo, publique no GitHub Pages ou use um túnel HTTPS.
 
 ## Publicar gratuitamente no GitHub Pages
 
-1. Entre em https://github.com e crie uma conta, se ainda não tiver.
-2. Clique em **New repository**.
-3. Dê o nome `minha-cabine` e escolha **Public**.
-4. Crie o repositório.
-5. Na página do repositório, clique em **Add file → Upload files**.
-6. Envie `index.html`, `styles.css`, `app.js` e `README.md` (os arquivos devem ficar na raiz do repositório).
-7. Clique em **Commit changes**.
-8. Abra **Settings → Pages**.
-9. Em **Build and deployment**, escolha **Deploy from a branch**.
-10. Em **Branch**, selecione `main` e a pasta `/ (root)`, depois clique em **Save**.
-11. Aguarde a publicação. O endereço será semelhante a `https://SEU-USUARIO.github.io/minha-cabine/`.
+1. Crie um repositório público chamado `minha-cabine` em https://github.com/new.
+2. Envie `index.html`, `styles.css`, `app.js` e `README.md` para a raiz do repositório.
+3. Abra **Settings → Pages**.
+4. Em **Build and deployment**, selecione **Deploy from a branch**.
+5. Escolha a branch `main` e a pasta `/ (root)`, depois clique em **Save**.
+6. Aguarde a publicação. O endereço será `https://SEU-USUARIO.github.io/minha-cabine/`.
 
-## Usar a câmera
+O navegador pedirá permissão para usar a câmera na primeira vez. A permissão deve ser concedida pelo usuário. A câmera depende de HTTPS no endereço publicado.
 
-- Abra o endereço publicado em HTTPS.
-- Autorize o acesso à câmera quando o navegador perguntar.
-- Em celulares, se desejar trocar entre câmera frontal e traseira, use os controles/permissões do navegador ou a opção de câmera do próprio dispositivo. A primeira versão inicia pela câmera frontal quando disponível.
-- Se o acesso for negado, abra as permissões do site no navegador e permita a câmera.
+## Recursos desta versão
 
-## Funcionalidades desta primeira versão
+- Captura de três fotografias com contagem regressiva.
+- Refazer qualquer uma das três fotos.
+- Arrastar cada fotografia dentro da moldura para ajustar o enquadramento.
+- Controle de zoom individual e botão para centralizar a foto selecionada.
+- Modelos: clássico, momentos especiais, ingresso de cinema, teatro, Natal, aniversário, Páscoa, Dia dos Namorados e retrô.
+- Formatos de moldura: tira clássica, ingresso/ticket, cartaz de cinema e Polaroid.
+- Orientação vertical e horizontal.
+- Personalização de cores, título, mensagem, fonte, tamanho e espaçamento.
+- Emojis e textos livres que podem ser adicionados, arrastados, redimensionados e excluídos.
+- Exportação da tira completa em PNG.
 
-- Prévia da câmera e solicitação de permissão.
-- Temporizador visual de 3 segundos antes de cada captura.
-- Três fotos por sessão e opção de refazer cada uma.
-- Moldura vertical ou horizontal.
-- Temas de cores e cores personalizadas.
-- Título, mensagem, emoji, fonte, tamanho e espaçamento ajustáveis.
-- Prévia atualizada e download em PNG.
+## Privacidade e observações
 
-## Observações e próximos aprimoramentos
-
-- A página precisa estar em HTTPS (GitHub Pages fornece HTTPS) para acessar a câmera fora de `localhost`.
-- A página não grava áudio nem envia fotos para a internet.
-- As fotos ficam na memória da página; ao fechar ou atualizar a aba, a sessão é perdida.
-- A seleção de câmera traseira/frontal, adesivos arrastáveis, upload de imagens, molduras salvas e histórico de sessões podem ser adicionados em uma próxima versão.
+- As fotos ficam na memória da página e não são enviadas a um servidor.
+- Ao fechar ou atualizar a página, as fotos capturadas são perdidas; salve a imagem antes de sair.
+- A qualidade final depende da câmera e da resolução capturada pelo dispositivo.
+- As fontes do Google Fonts são carregadas pela internet; se estiver offline, o navegador usará fontes substitutas.
