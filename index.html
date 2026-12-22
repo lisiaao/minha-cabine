@@ -22,6 +22,41 @@
     </div>
     <div class="editor-card panel">
       <div class="section-heading"><div><p class="eyebrow">ETAPA 02</p><h2>Crie sua tira</h2></div><span class="live-tag">● EDITOR</span></div>
+      <div class="template-library subpanel">
+        <div class="subheading"><b>Biblioteca de molduras</b><span>Escolha um estilo para começar</span></div>
+        <label class="field">Categoria
+          <select id="templateCategory">
+            <option value="all">Todas as categorias</option>
+            <option value="classic">Clássicas</option>
+            <option value="celebration">Comemorações</option>
+            <option value="romance">Românticas</option>
+            <option value="cinema">Cinema e retrô</option>
+          </select>
+        </label>
+        <div class="template-cards" id="templateCards">
+          <button class="template-card" data-template-card="classic"><span class="template-swatch swatch-classic">✳</span><b>Clássico</b><small>Elegante e atemporal</small></button>
+          <button class="template-card" data-template-card="pink"><span class="template-swatch swatch-pink">✨</span><b>Momentos especiais</b><small>Rosa e vibrante</small></button>
+          <button class="template-card" data-template-card="ticket"><span class="template-swatch swatch-ticket">★</span><b>Ingresso</b><small>Ticket de lembrança</small></button>
+          <button class="template-card" data-template-card="theater"><span class="template-swatch swatch-theater">🎭</span><b>Theater show</b><small>Estilo cinema</small></button>
+          <button class="template-card" data-template-card="christmas"><span class="template-swatch swatch-christmas">🎄</span><b>Natal mágico</b><small>Verde, vermelho e neve</small></button>
+          <button class="template-card" data-template-card="birthday"><span class="template-swatch swatch-birthday">🎂</span><b>Aniversário</b><small>Festa e confetes</small></button>
+          <button class="template-card" data-template-card="easter"><span class="template-swatch swatch-easter">🐰</span><b>Páscoa</b><small>Delicado e primaveril</small></button>
+          <button class="template-card" data-template-card="valentine"><span class="template-swatch swatch-valentine">♥</span><b>Dia dos namorados</b><small>Romântico</small></button>
+          <button class="template-card" data-template-card="retro"><span class="template-swatch swatch-retro">✦</span><b>Retrô anos 90</b><small>Vintage</small></button>
+        </div>
+        <p class="helper" id="templateDescription">Selecione um modelo. Depois, personalize cores, textos e elementos livremente.</p>
+      </div>
+      <div class="subpanel">
+        <div class="subheading"><b>Sua própria moldura PNG</b><span>Sobreponha uma arte transparente</span></div>
+        <p class="helper">Envie um PNG com fundo transparente e áreas vazadas onde as fotos devem aparecer. A arte será aplicada por cima da composição.</p>
+        <div class="sticker-row">
+          <label class="button button-outline file-button" for="frameOverlayInput">Escolher moldura PNG</label>
+          <input id="frameOverlayInput" type="file" accept="image/png,.png" hidden>
+          <button class="button button-outline" id="clearFrameOverlay" disabled>Remover moldura</button>
+        </div>
+        <label class="field">Opacidade da moldura <output id="overlayOpacityValue">100%</output><input type="range" id="overlayOpacity" min="10" max="100" value="100"></label>
+        <p class="helper" id="overlayStatus" aria-live="polite">Nenhuma moldura personalizada carregada.</p>
+      </div>
       <div class="editor-grid">
         <label class="field full">Modelos prontos<select id="template"><option value="classic">Clássico elegante</option><option value="pink">Momentos especiais</option><option value="ticket">Ingresso de cinema</option><option value="theater">Theater show</option><option value="christmas">Natal mágico</option><option value="birthday">Aniversário</option><option value="easter">Páscoa encantada</option><option value="valentine">Dia dos namorados</option><option value="retro">Retrô anos 90</option></select></label>
         <label class="field">Formato da moldura<select id="layout"><option value="strip">Tira clássica</option><option value="ticket">Ingresso / ticket</option><option value="theater">Cartaz de cinema</option><option value="polaroid">Polaroid</option></select></label>

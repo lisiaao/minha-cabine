@@ -50,3 +50,22 @@ O navegador pedirá permissão para usar a câmera na primeira vez. A permissão
 - Ao fechar ou atualizar a página, as fotos capturadas são perdidas; salve a imagem antes de sair.
 - A qualidade final depende da câmera e da resolução capturada pelo dispositivo.
 - As fontes do Google Fonts são carregadas pela internet; se estiver offline, o navegador usará fontes substitutas.
+
+
+## Minha Cabine 3.0
+
+Novidades:
+- Biblioteca visual de modelos com filtros por categoria: clássicas, comemorações, românticas e cinema/retrô.
+- Cartões de modelos com aplicação imediata e descrição do tema.
+- Importação de moldura PNG transparente, processada localmente no navegador.
+- Controle de opacidade da moldura personalizada.
+- A moldura PNG é composta por cima das fotografias e dos elementos, permitindo criar bordas decorativas com áreas vazadas.
+
+### Como usar a moldura PNG
+1. Prepare uma arte PNG com fundo transparente.
+2. Deixe transparentes as áreas em que as fotografias devem aparecer.
+3. No editor, escolha **Escolher moldura PNG**.
+4. Ajuste a opacidade e confira a prévia.
+5. Baixe a tira normalmente. A moldura será incorporada ao PNG final.
+
+Recomendação: crie a moldura na mesma proporção da composição final (vertical 760 × 1500 ou horizontal 1500 × 760) para obter o melhor encaixe. A imagem é carregada no próprio navegador e não é enviada para servidor.

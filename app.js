@@ -3,7 +3,7 @@
   const video = $('camera'), canvas = $('resultCanvas'), ctx = canvas.getContext('2d');
   const photos = [null, null, null];
   const crops = [{zoom:1,dx:0,dy:0},{zoom:1,dx:0,dy:0},{zoom:1,dx:0,dy:0}];
-  let stream=null, capturing=false, toastTimer, layers=[], selectedLayer=-1, drag=null, photoRects=[];
+  let stream=null, capturing=false, toastTimer, layers=[], selectedLayer=-1, drag=null, photoRects=[], frameOverlay=null;
   const controls=['layout','orientation','frameColor','textColor','accentColor','titleText','fontFamily','fontSize','messageText','emojiText','photoShape','photoGap','smallText'];
   const themes={
     classic:{frame:'#f4eee5',ink:'#29283b',accent:'#c96f83',layout:'strip',orientation:'vertical',title:'Nossos momentos',font:'Playfair Display',deco:'✳'},
@@ -65,6 +65,7 @@
     const msg=val('messageText').trim();ctx.fillStyle=ink;ctx.globalAlpha=.8;ctx.font=`500 ${horizontal?21:23}px "DM Sans"`;wrapText(msg,W-margin*2-35,ctx.font).slice(0,2).forEach((line,i)=>ctx.fillText(line,W/2,nameY+titleLines.length*titleSize*1.12+18+i*29));ctx.globalAlpha=1;
     ctx.fillStyle=accent;ctx.font=`700 ${horizontal?15:17}px "DM Sans"`;ctx.fillText('✳  FEITO PARA GUARDAR  ✳',W/2,H-margin-22);
     drawLayers();
+    if(frameOverlay){ctx.save();ctx.globalAlpha=Number(val('overlayOpacity')||100)/100;ctx.drawImage(frameOverlay,0,0,W,H);ctx.restore();}
     $('resultHint').textContent=photos.every(Boolean)?'Sua tira está pronta! Arraste as fotos e os enfeites para ajustar antes de salvar.':`${photos.filter(Boolean).length} de 3 fotografias capturadas.`;
     $('downloadButton').disabled=!photos.every(Boolean);$('downloadButtonBottom').disabled=!photos.every(Boolean);
   }
@@ -83,17 +84,56 @@
   canvas.addEventListener('pointerdown',e=>{const p=pointFromEvent(e),layer=hitLayer(p);if(layer>=0){selectedLayer=layer;drag={kind:'layer',index:layer,last:p};syncLayerControls();drawDesign();canvas.setPointerCapture(e.pointerId);return;}const photo=photoRects.findIndex(r=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h);if(photo>=0){$('selectedPhoto').value=photo;drag={kind:'photo',index:photo,last:p};syncLayerControls();canvas.setPointerCapture(e.pointerId);}else{selectedLayer=-1;syncLayerControls();drawDesign();}});
   canvas.addEventListener('pointermove',e=>{if(!drag)return;const p=pointFromEvent(e),dx=p.x-drag.last.x,dy=p.y-drag.last.y;if(drag.kind==='layer'){layers[drag.index].x=Math.max(.02,Math.min(.98,layers[drag.index].x+dx/canvas.width));layers[drag.index].y=Math.max(.02,Math.min(.98,layers[drag.index].y+dy/canvas.height));}else{const r=photoRects[drag.index],c=crops[drag.index];c.dx=Math.max(-1,Math.min(1,c.dx-dx/Math.max(1,r.w)*2));c.dy=Math.max(-1,Math.min(1,c.dy-dy/Math.max(1,r.h)*2));}drag.last=p;drawDesign();});
   function endDrag(){drag=null;}canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
-  function applyTemplate(){const t=themes[val('template')];if(!t)return;$('frameColor').value=t.frame;$('textColor').value=t.ink;$('accentColor').value=t.accent;$('layout').value=t.layout;$('orientation').value=t.orientation;$('titleText').value=t.title;$('fontFamily').value=t.font;$('emojiText').value=t.deco;$('messageText').value='';layers=[];selectedLayer=-1;syncLayerControls();drawDesign();notify('Modelo aplicado! Você pode personalizar tudo.');}
+  function applyTemplate(){const t=themes[val('template')];if(!t)return;$('frameColor').value=t.frame;$('textColor').value=t.ink;$('accentColor').value=t.accent;$('layout').value=t.layout;$('orientation').value=t.orientation;$('titleText').value=t.title;$('fontFamily').value=t.font;$('emojiText').value=t.deco;$('messageText').value='';layers=[];selectedLayer=-1;syncLayerControls();document.querySelectorAll('[data-template-card]').forEach(card=>card.classList.toggle('active',card.dataset.templateCard===val('template')));const desc={classic:'Moldura clássica: discreta, elegante e fácil de combinar.',pink:'Momentos especiais: rosa suave com detalhes vibrantes.',ticket:'Ingresso: visual de ticket para guardar uma ocasião.',theater:'Theater show: moldura inspirada em cartazes e salas de cinema.',christmas:'Natal mágico: verde, vermelho e detalhes natalinos.',birthday:'Aniversário: cores festivas para celebrar.',easter:'Páscoa: tons delicados e símbolos da data.',valentine:'Dia dos namorados: uma composição romântica.',retro:'Retrô anos 90: aparência vintage.'};if($('templateDescription'))$('templateDescription').textContent=desc[val('template')]||'Modelo aplicado.';drawDesign();notify('Modelo aplicado! Você pode personalizar tudo.');}
   function download(){if(!photos.every(Boolean))return;selectedLayer=-1;drawDesign();canvas.toBlob(blob=>{if(!blob){notify('Não foi possível gerar a imagem.');return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`minha-cabine-${new Date().toISOString().slice(0,10)}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);notify('Imagem salva! Sua recordação está pronta.');},'image/png');}
   $('startCamera').addEventListener('click',startCamera);$('startSession').addEventListener('click',runSession);document.querySelectorAll('[data-retake]').forEach(b=>b.addEventListener('click',()=>retake(Number(b.dataset.retake))));
   controls.forEach(id=>$(id).addEventListener('input',()=>{if(id==='fontSize')$('fontSizeValue').textContent=val(id)+' px';if(id==='photoGap')$('gapValue').textContent=val(id)+' px';drawDesign();}));
+  // Biblioteca de molduras com filtros por categoria.
+  const templateGroups={classic:['classic','pink'],celebration:['christmas','birthday','easter'],romance:['valentine'],cinema:['ticket','theater','retro']};
+  $('templateCategory').addEventListener('change',()=>{
+    const category=val('templateCategory');
+    document.querySelectorAll('[data-template-card]').forEach(card=>{
+      const id=card.dataset.templateCard;
+      card.hidden=!(category==='all'||(templateGroups[category]||[]).includes(id));
+    });
+  });
+  document.querySelectorAll('[data-template-card]').forEach(card=>card.addEventListener('click',()=>{
+    $('template').value=card.dataset.templateCard;applyTemplate();
+  }));
+
+  // Moldura PNG transparente: processada localmente e aplicada sobre a composição.
+  $('frameOverlayInput').addEventListener('change',e=>{
+    const file=e.target.files?.[0];if(!file)return;
+    if(file.type!=='image/png'){notify('Escolha um arquivo PNG.');e.target.value='';return;}
+    if(file.size>12*1024*1024){notify('O arquivo deve ter no máximo 12 MB.');e.target.value='';return;}
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const img=new Image();
+      img.onload=()=>{
+        frameOverlay=img;$('clearFrameOverlay').disabled=false;
+        $('overlayStatus').textContent=`Moldura carregada: ${file.name} (${img.naturalWidth} × ${img.naturalHeight}).`;
+        drawDesign();notify('Moldura PNG aplicada! Confira o encaixe na prévia.');
+      };
+      img.onerror=()=>notify('Não foi possível abrir esta imagem PNG.');
+      img.src=reader.result;
+    };
+    reader.onerror=()=>notify('Não foi possível ler o arquivo.');
+    reader.readAsDataURL(file);
+  });
+  $('clearFrameOverlay').addEventListener('click',()=>{
+    frameOverlay=null;$('frameOverlayInput').value='';$('clearFrameOverlay').disabled=true;
+    $('overlayStatus').textContent='Nenhuma moldura personalizada carregada.';drawDesign();notify('Moldura personalizada removida.');
+  });
+  $('overlayOpacity').addEventListener('input',()=>{
+    $('overlayOpacityValue').textContent=val('overlayOpacity')+'%';drawDesign();
+  });
   $('template').addEventListener('change',applyTemplate);$('selectedPhoto').addEventListener('change',()=>{const c=crops[Number(val('selectedPhoto'))];$('photoZoom').value=c.zoom;$('zoomValue').textContent=c.zoom.toFixed(1).replace('.',',')+'×';});
   $('photoZoom').addEventListener('input',()=>{const c=crops[Number(val('selectedPhoto'))];c.zoom=Number(val('photoZoom'));$('zoomValue').textContent=c.zoom.toFixed(1).replace('.',',')+'×';drawDesign();});
   $('centerPhoto').addEventListener('click',()=>{crops[Number(val('selectedPhoto'))]={zoom:1,dx:0,dy:0};updateShots();notify('Enquadramento centralizado.');});
   $('addSticker').addEventListener('click',()=>addLayer(val('stickerInput'),'emoji'));$('addFreeText').addEventListener('click',()=>addLayer(val('freeTextInput'),'text'));
   $('layerSize').addEventListener('input',()=>{if(selectedLayer<0)return;layers[selectedLayer].size=Number(val('layerSize'));syncLayerControls();drawDesign();});
   $('deleteLayer').addEventListener('click',()=>{if(selectedLayer<0)return;layers.splice(selectedLayer,1);selectedLayer=-1;syncLayerControls();drawDesign();});$('clearLayers').addEventListener('click',()=>{layers=[];selectedLayer=-1;syncLayerControls();drawDesign();});
-  $('resetDesign').addEventListener('click',()=>{$('template').value='classic';applyTemplate();$('photoShape').value='soft';$('photoGap').value=12;$('fontSize').value=34;$('fontSizeValue').textContent='34 px';$('gapValue').textContent='12 px';crops.forEach((c,i)=>crops[i]={zoom:1,dx:0,dy:0});drawDesign();});
+  $('resetDesign').addEventListener('click',()=>{$('template').value='classic';applyTemplate();$('photoShape').value='soft';$('photoGap').value=12;$('fontSize').value=34;$('fontSizeValue').textContent='34 px';$('gapValue').textContent='12 px';$('overlayOpacity').value=100;$('overlayOpacityValue').textContent='100%';crops.forEach((c,i)=>crops[i]={zoom:1,dx:0,dy:0});drawDesign();});
   $('downloadButton').addEventListener('click',download);$('downloadButtonBottom').addEventListener('click',download);window.addEventListener('pagehide',()=>{if(stream)stream.getTracks().forEach(t=>t.stop());});
   applyTemplate();updateShots();
 })();
