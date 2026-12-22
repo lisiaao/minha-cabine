@@ -7,6 +7,7 @@
   const video = $("camera");
   const photos = [null, null, null];
   const crops = [0,1,2].map(() => ({ zoom: 1, x: 0, y: 0 }));
+  const photoAdjustments = [0,1,2].map(() => ({ filter: "original", brightness: 100, saturation: 100, shape: "theme" }));
   let stream = null, busy = false, toastTimer = null, layers = [], selectedLayer = -1;
   let drag = null, photoRects = [], overlayImage = null, overlayHasAlpha = false;
   let exportRendering = false;
@@ -98,9 +99,13 @@
     const sw=r.w/scale, sh=r.h/scale;
     const sx=clamp((iw-sw)/2+crop.x*(iw-sw)/2,0,iw-sw);
     const sy=clamp((ih-sh)/2+crop.y*(ih-sh)/2,0,ih-sh);
-    const shape=$v("photoShape"), radius=shape==="square"?0:shape==="round"?42:20;
+    const adjustment=photoAdjustments[index];
+    const shape=adjustment.shape==="theme"?$v("photoShape"):adjustment.shape;
+    const radius=shape==="square"?0:shape==="round"?42:20;
+    const filters={original:"",mono:"grayscale(1)",sepia:"sepia(1)",vivid:"saturate(1.65) contrast(1.08)",warm:"sepia(.28) saturate(1.25)",cool:"hue-rotate(12deg) saturate(.9)"};
     ctx.save(); roundRect(ctx,r.x,r.y,r.w,r.h,radius);ctx.clip();
-    ctx.drawImage(image,sx,sy,sw,sh,r.x,r.y,r.w,r.h);ctx.restore();
+    ctx.filter=`${filters[adjustment.filter]||""} brightness(${adjustment.brightness}%) saturate(${adjustment.saturation}%)`.trim();
+    ctx.drawImage(image,sx,sy,sw,sh,r.x,r.y,r.w,r.h);ctx.filter="none";ctx.restore();
   }
 
   function fitText(text,x,y,maxWidth,size,font,color,weight="600"){
@@ -271,23 +276,24 @@
       card.querySelector("button").disabled=!photo;
     });
     setText("photoCounter",`${photoCount()}/3 fotos`);
-    const index=Number($v("selectedPhoto")||0);
-    $("photoZoom").value=crops[index].zoom;setText("zoomValue",`${crops[index].zoom.toFixed(1).replace(".",",")}×`);
-    drawDesign();
+    updatePhotoSelection();drawDesign();
   }
   function loadPhotoFile(file,index){
     return new Promise((resolve,reject)=>{
       if(!file||!file.type.startsWith("image/"))return reject(new Error("Escolha um arquivo de imagem."));
       if(file.size>18*1024*1024)return reject(new Error("Cada foto deve ter até 18 MB."));
       const url=URL.createObjectURL(file),img=new Image();
-      img.onload=()=>{URL.revokeObjectURL(url);photos[index]=img;crops[index]={zoom:1,x:0,y:0};resolve();};
+      img.onload=()=>{URL.revokeObjectURL(url);photos[index]=img;crops[index]={zoom:1,x:0,y:0};photoAdjustments[index]={filter:"original",brightness:100,saturation:100,shape:"theme"};resolve();};
       img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error(`Não foi possível abrir ${file.name}.`));};
       img.src=url;
     });
   }
   function updatePhotoSelection(){
-    const i=Number($v("selectedPhoto")||0),crop=crops[i];
+    const i=Number($v("selectedPhoto")||0),crop=crops[i],a=photoAdjustments[i];
     $("photoZoom").value=crop.zoom;setText("zoomValue",`${crop.zoom.toFixed(1).replace(".",",")}×`);
+    $("photoFilter").value=a.filter;$("photoBrightness").value=a.brightness;
+    $("photoSaturation").value=a.saturation;$("photoSlotShape").value=a.shape;
+    setText("brightnessValue",`${a.brightness}%`);setText("saturationValue",`${a.saturation}%`);
   }
 
   async function startCamera(){
@@ -320,7 +326,7 @@
     c.drawImage(video,0,0,shot.width,shot.height);
     const image=new Image();
     await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;image.src=shot.toDataURL("image/jpeg",.95);});
-    photos[index]=image;crops[index]={zoom:1,x:0,y:0};syncShots();
+    photos[index]=image;crops[index]={zoom:1,x:0,y:0};photoAdjustments[index]={filter:"original",brightness:100,saturation:100,shape:"theme"};syncShots();
   }
   async function runSession(){
     if(busy)return;busy=true;$("startSession").disabled=true;
@@ -428,7 +434,7 @@
     try{for(let i=0;i<files.length;i++)await loadPhotoFile(files[i],i);syncShots();notify(`${files.length} fotografia(s) carregada(s).`);}
     catch(err){notify(err.message);}finally{e.target.value="";}
   });
-  $("clearPhotos").addEventListener("click",()=>{photos.fill(null);crops.forEach(c=>Object.assign(c,{zoom:1,x:0,y:0}));syncShots();notify("Fotografias removidas.");});
+  $("clearPhotos").addEventListener("click",()=>{photos.fill(null);crops.forEach(c=>Object.assign(c,{zoom:1,x:0,y:0}));photoAdjustments.forEach(a=>Object.assign(a,{filter:"original",brightness:100,saturation:100,shape:"theme"}));syncShots();notify("Fotografias removidas.");});
 
   // Theme library and controls
   $("template").addEventListener("change",()=>applyTheme());
@@ -452,6 +458,17 @@
   });
   $("centerPhoto").addEventListener("click",()=>{
     crops[Number($v("selectedPhoto"))]={zoom:1,x:0,y:0};updatePhotoSelection();drawDesign();notify("Enquadramento centralizado.");
+  });
+
+  // Ajustes individuais das três fotografias
+  const selectedAdjustment=()=>photoAdjustments[Number($v("selectedPhoto")||0)];
+  $("photoFilter").addEventListener("change",()=>{selectedAdjustment().filter=$v("photoFilter");drawDesign();});
+  $("photoBrightness").addEventListener("input",()=>{selectedAdjustment().brightness=Number($v("photoBrightness"));setText("brightnessValue",`${$v("photoBrightness")}%`);drawDesign();});
+  $("photoSaturation").addEventListener("input",()=>{selectedAdjustment().saturation=Number($v("photoSaturation"));setText("saturationValue",`${$v("photoSaturation")}%`);drawDesign();});
+  $("photoSlotShape").addEventListener("change",()=>{selectedAdjustment().shape=$v("photoSlotShape");drawDesign();});
+  $("resetSelectedPhoto").addEventListener("click",()=>{
+    const i=Number($v("selectedPhoto")||0);crops[i]={zoom:1,x:0,y:0};photoAdjustments[i]={filter:"original",brightness:100,saturation:100,shape:"theme"};
+    updatePhotoSelection();drawDesign();notify(`Ajustes da Foto ${i+1} restaurados.`);
   });
 
   // Free text and emoji layers
@@ -502,7 +519,7 @@
     $("photoShape").value="soft";$("photoGap").value=12;$("fontSize").value=34;
     $("messageText").value="";$("smallText").value="";$("emojiText").value="✳";
     $("orientation").value="vertical";$("layout").value="strip";$("overlayOpacity").value=100;
-    layers=[];selectedLayer=-1;crops.forEach(c=>Object.assign(c,{zoom:1,x:0,y:0}));
+    layers=[];selectedLayer=-1;crops.forEach(c=>Object.assign(c,{zoom:1,x:0,y:0}));photoAdjustments.forEach(a=>Object.assign(a,{filter:"original",brightness:100,saturation:100,shape:"theme"}));
     syncLayerControls();updatePhotoSelection();refreshDesign();notify("Personalização restaurada.");
   });
   $("downloadButton").addEventListener("click",download);

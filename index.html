@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#24243b"><meta name="description" content="Minha Cabine — tire três fotos, personalize sua tira e guarde o momento.">
-  <title>Minha Cabine 6.1</title>
+  <title>Minha Cabine 7.0</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Pacifico&family=Roboto+Mono:wght@400;500&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
@@ -11,7 +11,7 @@
 <body>
 <header class="topbar"><a class="brand" href="#inicio"><span class="brand-mark">✳</span><span>Minha <b>Cabine</b></span></a><span class="top-note">SEU MOMENTO, DO SEU JEITO</span></header>
 <main class="shell" id="inicio">
-  <section class="intro"><p class="eyebrow">PHOTOBOOTH DIGITAL · VERSÃO 6.1</p><h1>Um clique.<br><em>Uma memória.</em></h1><p class="intro-copy">Prepare a pose, reúna quem você gosta e crie uma tira de fotos só sua.</p><div class="step-line"><span class="step-dot active">1</span><span></span><span class="step-dot">2</span><span></span><span class="step-dot">3</span><small>CAPTURAR · PERSONALIZAR · SALVAR</small></div></section>
+  <section class="intro"><p class="eyebrow">PHOTOBOOTH DIGITAL · VERSÃO 7.0</p><h1>Um clique.<br><em>Uma memória.</em></h1><p class="intro-copy">Prepare a pose, reúna quem você gosta e crie uma tira de fotos só sua.</p><div class="step-line"><span class="step-dot active">1</span><span></span><span class="step-dot">2</span><span></span><span class="step-dot">3</span><small>CAPTURAR · PERSONALIZAR · SALVAR</small></div></section>
   <section class="workspace">
     <div class="capture-card panel">
       <div class="section-heading"><div><p class="eyebrow">ETAPA 01</p><h2>Sua sessão</h2></div><span class="counter" id="photoCounter">0/3 fotos</span></div>
@@ -76,7 +76,15 @@
         <label class="field full">Espaçamento entre fotos <output id="gapValue">12 px</output><input type="range" id="photoGap" min="2" max="28" value="12"></label>
         <label class="field full">Texto pequeno / assinatura<input type="text" id="smallText" maxlength="42" placeholder="Ex.: PHOTOBOOTH · EDIÇÃO ESPECIAL"></label>
       </div>
-      <div class="subpanel"><div class="subheading"><b>Posicione suas fotografias</b><span>Arraste diretamente na prévia</span></div><label class="field">Foto selecionada<select id="selectedPhoto"><option value="0">Foto 1</option><option value="1">Foto 2</option><option value="2">Foto 3</option></select></label><label class="field">Zoom da foto <output id="zoomValue">1,0×</output><input type="range" id="photoZoom" min="1" max="3" step="0.05" value="1"></label><button class="button button-outline small-button" id="centerPhoto">Centralizar foto selecionada</button><p class="helper">Use o controle de zoom e arraste cada fotografia diretamente na prévia para escolher o enquadramento.</p></div>
+      <div class="subpanel"><div class="subheading"><b>Editor individual de fotografias</b><span>Cada foto pode ter seu próprio estilo</span></div>
+        <label class="field">Foto selecionada<select id="selectedPhoto"><option value="0">Foto 1</option><option value="1">Foto 2</option><option value="2">Foto 3</option></select></label>
+        <label class="field">Enquadramento / zoom <output id="zoomValue">1,0×</output><input type="range" id="photoZoom" min="1" max="3" step="0.05" value="1"></label>
+        <label class="field">Efeito fotográfico<select id="photoFilter"><option value="original">Original</option><option value="mono">Preto e branco</option><option value="sepia">Sépia vintage</option><option value="vivid">Vibrante</option><option value="warm">Aconchegante</option><option value="cool">Frio</option></select></label>
+        <label class="field">Brilho <output id="brightnessValue">100%</output><input type="range" id="photoBrightness" min="50" max="150" value="100"></label>
+        <label class="field">Saturação <output id="saturationValue">100%</output><input type="range" id="photoSaturation" min="0" max="200" value="100"></label>
+        <label class="field">Formato desta foto<select id="photoSlotShape"><option value="theme">Seguir estilo geral</option><option value="square">Cantos retos</option><option value="soft">Cantos suaves</option><option value="round">Cantos arredondados</option></select></label>
+        <div class="layer-actions"><button class="button button-outline small-button" id="centerPhoto">Centralizar foto</button><button class="button button-outline small-button" id="resetSelectedPhoto">Restaurar esta foto</button></div>
+        <p class="helper">Selecione Foto 1, 2 ou 3 para editar somente aquela imagem. Arraste a foto na prévia para ajustar seu enquadramento. Os efeitos também aparecem no PNG final.</p></div>
       <div class="subpanel"><div class="subheading"><b>Adesivos e elementos livres</b><span>Arraste os elementos na prévia</span></div><div class="sticker-row"><input id="stickerInput" type="text" maxlength="8" value="✨" aria-label="Emoji ou adesivo"><button class="button button-outline" id="addSticker">Adicionar emoji</button></div><div class="sticker-row"><input id="freeTextInput" type="text" maxlength="32" placeholder="Escreva um texto livre" aria-label="Texto livre"><button class="button button-outline" id="addFreeText">Adicionar texto</button></div><label class="field">Tamanho do elemento selecionado <output id="layerSizeValue">48 px</output><input type="range" id="layerSize" min="12" max="180" value="48"></label>
         <div class="editor-grid layer-extra-controls">
           <label class="field">Cor do elemento<input type="color" id="layerColor" value="#c96f83"></label>
