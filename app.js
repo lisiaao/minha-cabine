@@ -4,7 +4,7 @@
   const photos = [null, null, null];
   const crops = [{zoom:1,dx:0,dy:0},{zoom:1,dx:0,dy:0},{zoom:1,dx:0,dy:0}];
   let stream=null, capturing=false, toastTimer, layers=[], selectedLayer=-1, drag=null, photoRects=[], frameOverlay=null;
-  const controls=['layout','orientation','frameColor','textColor','accentColor','titleText','fontFamily','fontSize','messageText','emojiText','photoShape','photoGap','smallText'];
+  const controls=['layout','orientation','frameColor','textColor','accentColor','titleText','fontFamily','fontSize','messageText','photoShape','photoGap','smallText'];
   const themes={
     classic:{frame:'#f4eee5',ink:'#29283b',accent:'#c96f83',layout:'strip',orientation:'vertical',title:'Nossos momentos',font:'Playfair Display',deco:'✳'},
     pink:{frame:'#dda0a0',ink:'#4d078c',accent:'#29d9f4',layout:'strip',orientation:'vertical',title:'MOMENTOS ESPECIAIS',font:'Cormorant Garamond',deco:'✨'},
@@ -21,15 +21,22 @@
   function notify(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3200);}
   function roundedRect(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,Math.min(r,w/2,h/2));c.closePath();}
   function geometry(){
-    const horizontal=val('orientation')==='horizontal', layout=val('layout');
-    const W=horizontal?1500:760,H=horizontal?760:1500,margin=horizontal?52:54,top=horizontal?118:112,bottom=horizontal?170:250,gap=Number(val('photoGap'))*(horizontal?1.35:1.2);
+    const horizontal=val('orientation')==='horizontal', layout=val('layout'), template=val('template');
+    const W=horizontal?1500:760,H=horizontal?760:1500;
+    // Molduras decoradas reservam corredores laterais e áreas de título/rodapé.
+    let margin=horizontal?52:54, top=horizontal?132:112, bottom=horizontal?150:250;
+    if(template==='theater'){margin=horizontal?120:128;top=horizontal?150:170;bottom=horizontal?150:210;}
+    else if(template==='ticket'){margin=horizontal?76:76;top=horizontal?138:145;bottom=horizontal?142:170;}
+    else if(['christmas','birthday','easter','valentine','retro'].includes(template)){margin=horizontal?66:68;top=horizontal?142:150;bottom=horizontal?145:205;}
+    else if(layout==='polaroid'){margin=horizontal?68:78;top=horizontal?128:126;bottom=horizontal?160:250;}
+    const gap=Number(val('photoGap'))*(horizontal?1.35:1.2);
     const areaW=horizontal?(W-margin*2-gap*2)/3:W-margin*2;
     const areaH=horizontal?H-margin*2-top-bottom:(H-margin*2-top-bottom-gap*2)/3;
     const rects=[];
     for(let i=0;i<3;i++) rects.push(horizontal?{x:margin+i*(areaW+gap),y:top,w:areaW,h:areaH}:{x:margin,y:top+i*(areaH+gap),w:areaW,h:areaH});
     return {W,H,margin,top,bottom,gap,rects,horizontal,layout};
   }
-  function drawPhoto(image,r,index){
+    function drawPhoto(image,r,index){
     const crop=crops[index],scale=Math.max(r.w/image.width,r.h/image.height)*crop.zoom,sw=r.w/scale,sh=r.h/scale;
     const maxX=Math.max(0,(image.width-sw)/2),maxY=Math.max(0,(image.height-sh)/2);
     const sx=(image.width-sw)/2+crop.dx*maxX,sy=(image.height-sh)/2+crop.dy*maxY;
@@ -128,16 +135,31 @@
       if(layout==='polaroid'){ctx.strokeStyle=ink+'55';ctx.lineWidth=7;ctx.strokeRect(r.x-5,r.y-5,r.w+10,r.h+10);}
     });
     if(layout==='theater'){ctx.fillStyle=ink;ctx.font=`700 ${horizontal?20:24}px "Roboto Mono"`;ctx.fillText('SAVE THE BEST MOMENT  ★  SAVE THE BEST MOMENT',W/2,H-bottom+30);}
-    const footerY=H-bottom+10, emoji=val('emojiText').trim(),titleSize=Number(val('fontSize'))*(horizontal?1.15:1.25);
-    if(emoji){ctx.fillStyle=accent;ctx.font=`${horizontal?45:52}px "DM Sans"`;ctx.fillText(emoji,W/2,footerY+24);}
-    let nameY=footerY+(emoji?80:40);
-    if(template==='classic'||template==='pink'){
-      ctx.fillStyle=ink;ctx.font=`${titleSize}px "${val('fontFamily')}"`;const titleLines=wrapText(title,W-margin*2-30,ctx.font).slice(0,2);titleLines.forEach((line,i)=>ctx.fillText(line,W/2,nameY+i*titleSize*1.12));nameY+=titleLines.length*titleSize*1.12;
+    // O título decorativo de cada tema é desenhado uma única vez em drawDecor().
+    // Campos personalizados ocupam uma faixa reservada abaixo das fotografias.
+    const msg=val('messageText').trim();
+    if(msg){
+      ctx.save();ctx.fillStyle=ink;ctx.globalAlpha=.88;
+      const msgSize=horizontal?18:21;
+      ctx.font=`500 ${msgSize}px "DM Sans"`;
+      const lines=wrapText(msg,W-margin*2-35,ctx.font).slice(0,2);
+      const baseY=H-bottom+(horizontal?28:30);
+      lines.forEach((line,i)=>ctx.fillText(line,W/2,baseY+i*(msgSize+7)));
+      ctx.restore();
     }
-    const msg=val('messageText').trim();ctx.fillStyle=ink;ctx.globalAlpha=.8;ctx.font=`500 ${horizontal?21:23}px "DM Sans"`;wrapText(msg,W-margin*2-35,ctx.font).slice(0,2).forEach((line,i)=>ctx.fillText(line,W/2,nameY+18+i*29));ctx.globalAlpha=1;
-    ctx.fillStyle=accent;ctx.font=`700 ${horizontal?15:17}px "DM Sans"`;ctx.fillText('✳  FEITO PARA GUARDAR  ✳',W/2,H-margin-22);
+    // Assinatura discreta apenas no modelo clássico; temas especiais já possuem rodapé próprio.
+    if(template==='classic'){
+      ctx.fillStyle=accent;ctx.font=`700 ${horizontal?15:17}px "DM Sans"`;
+      ctx.fillText('✳  FEITO PARA GUARDAR  ✳',W/2,H-margin-22);
+    }
     drawLayers();
-    if(frameOverlay){ctx.save();ctx.globalAlpha=Number(val('overlayOpacity')||100)/100;const scale=Math.min(W/frameOverlay.naturalWidth,H/frameOverlay.naturalHeight),ow=frameOverlay.naturalWidth*scale,oh=frameOverlay.naturalHeight*scale;ctx.drawImage(frameOverlay,(W-ow)/2,(H-oh)/2,ow,oh);ctx.restore();}
+    if(frameOverlay){
+      // A arte é aplicada como camada frontal e ocupa exatamente o canvas.
+      // Para preservar proporções sem deformação, use uma moldura criada na proporção da prévia.
+      ctx.save();ctx.globalAlpha=Number(val('overlayOpacity')||100)/100;
+      ctx.drawImage(frameOverlay,0,0,W,H);
+      ctx.restore();
+    }
     $('resultHint').textContent=photos.every(Boolean)?'Sua tira está pronta! Arraste as fotos e os enfeites para ajustar antes de salvar.':`${photos.filter(Boolean).length} de 3 fotografias capturadas.`;
     $('downloadButton').disabled=!photos.every(Boolean);$('downloadButtonBottom').disabled=!photos.every(Boolean);
   }
@@ -156,7 +178,7 @@
   canvas.addEventListener('pointerdown',e=>{const p=pointFromEvent(e),layer=hitLayer(p);if(layer>=0){selectedLayer=layer;drag={kind:'layer',index:layer,last:p};syncLayerControls();drawDesign();canvas.setPointerCapture(e.pointerId);return;}const photo=photoRects.findIndex(r=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h);if(photo>=0){$('selectedPhoto').value=photo;drag={kind:'photo',index:photo,last:p};syncLayerControls();canvas.setPointerCapture(e.pointerId);}else{selectedLayer=-1;syncLayerControls();drawDesign();}});
   canvas.addEventListener('pointermove',e=>{if(!drag)return;const p=pointFromEvent(e),dx=p.x-drag.last.x,dy=p.y-drag.last.y;if(drag.kind==='layer'){layers[drag.index].x=Math.max(.02,Math.min(.98,layers[drag.index].x+dx/canvas.width));layers[drag.index].y=Math.max(.02,Math.min(.98,layers[drag.index].y+dy/canvas.height));}else{const r=photoRects[drag.index],c=crops[drag.index];c.dx=Math.max(-1,Math.min(1,c.dx-dx/Math.max(1,r.w)*2));c.dy=Math.max(-1,Math.min(1,c.dy-dy/Math.max(1,r.h)*2));}drag.last=p;drawDesign();});
   function endDrag(){drag=null;}canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
-  function applyTemplate(){const t=themes[val('template')];if(!t)return;$('frameColor').value=t.frame;$('textColor').value=t.ink;$('accentColor').value=t.accent;$('layout').value=t.layout;$('orientation').value=t.orientation;$('titleText').value=t.title;$('fontFamily').value=t.font;$('emojiText').value=t.deco;$('messageText').value='';layers=[];selectedLayer=-1;syncLayerControls();document.querySelectorAll('[data-template-card]').forEach(card=>card.classList.toggle('active',card.dataset.templateCard===val('template')));const desc={classic:'Moldura clássica: discreta, elegante e fácil de combinar.',pink:'Momentos especiais: rosa suave com detalhes vibrantes.',ticket:'Ingresso: visual de ticket para guardar uma ocasião.',theater:'Theater show: moldura inspirada em cartazes e salas de cinema.',christmas:'Natal mágico: verde, vermelho e detalhes natalinos.',birthday:'Aniversário: cores festivas para celebrar.',easter:'Páscoa: tons delicados e símbolos da data.',valentine:'Dia dos namorados: uma composição romântica.',retro:'Retrô anos 90: aparência vintage.'};if($('templateDescription'))$('templateDescription').textContent=desc[val('template')]||'Modelo aplicado.';drawDesign();notify('Modelo aplicado! Você pode personalizar tudo.');}
+  function applyTemplate(){const t=themes[val('template')];if(!t)return;$('frameColor').value=t.frame;$('textColor').value=t.ink;$('accentColor').value=t.accent;$('layout').value=t.layout;$('orientation').value=t.orientation;$('titleText').value=t.title;$('fontFamily').value=t.font;$('messageText').value='';layers=[];selectedLayer=-1;syncLayerControls();document.querySelectorAll('[data-template-card]').forEach(card=>card.classList.toggle('active',card.dataset.templateCard===val('template')));const desc={classic:'Moldura clássica: discreta, elegante e fácil de combinar.',pink:'Momentos especiais: rosa suave com detalhes vibrantes.',ticket:'Ingresso: visual de ticket para guardar uma ocasião.',theater:'Theater show: moldura inspirada em cartazes e salas de cinema.',christmas:'Natal mágico: verde, vermelho e detalhes natalinos.',birthday:'Aniversário: cores festivas para celebrar.',easter:'Páscoa: tons delicados e símbolos da data.',valentine:'Dia dos namorados: uma composição romântica.',retro:'Retrô anos 90: aparência vintage.'};if($('templateDescription'))$('templateDescription').textContent=desc[val('template')]||'Modelo aplicado.';drawDesign();notify('Modelo aplicado! Você pode personalizar tudo.');}
   function download(){if(!photos.every(Boolean))return;selectedLayer=-1;drawDesign();canvas.toBlob(blob=>{if(!blob){notify('Não foi possível gerar a imagem.');return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`minha-cabine-${new Date().toISOString().slice(0,10)}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);notify('Imagem salva! Sua recordação está pronta.');},'image/png');}
   $('startCamera').addEventListener('click',startCamera);$('startSession').addEventListener('click',runSession);document.querySelectorAll('[data-retake]').forEach(b=>b.addEventListener('click',()=>retake(Number(b.dataset.retake))));
   controls.forEach(id=>$(id).addEventListener('input',()=>{if(id==='fontSize')$('fontSizeValue').textContent=val(id)+' px';if(id==='photoGap')$('gapValue').textContent=val(id)+' px';drawDesign();}));
@@ -173,6 +195,18 @@
     $('template').value=card.dataset.templateCard;applyTemplate();
   }));
 
+  function inspectTransparency(img){
+    try{
+      const probe=document.createElement('canvas');
+      probe.width=Math.min(96,img.naturalWidth);probe.height=Math.min(96,img.naturalHeight);
+      const pctx=probe.getContext('2d',{willReadFrequently:true});
+      pctx.drawImage(img,0,0,probe.width,probe.height);
+      const data=pctx.getImageData(0,0,probe.width,probe.height).data;
+      let transparent=0,partial=0;
+      for(let i=3;i<data.length;i+=4){if(data[i]===0)transparent++;else if(data[i]<255)partial++;}
+      return {hasTransparency:transparent>0||partial>0,transparent,partial};
+    }catch(e){return {hasTransparency:false,transparent:0,partial:0};}
+  }
   // Moldura PNG transparente: processada localmente e aplicada sobre a composição.
   $('frameOverlayInput').addEventListener('change',e=>{
     const file=e.target.files?.[0];if(!file)return;
@@ -183,8 +217,18 @@
     const objectUrl=URL.createObjectURL(file),img=new Image();
     img.onload=()=>{
       frameOverlay=img;$('clearFrameOverlay').disabled=false;
-      $('overlayStatus').textContent=`Imagem carregada: ${file.name} (${img.naturalWidth} × ${img.naturalHeight}). Para molduras com fotos visíveis por baixo, use PNG ou WEBP transparente.`;
-      drawDesign();notify('Imagem aplicada! Confira o encaixe na prévia.');URL.revokeObjectURL(objectUrl);
+      const alpha=inspectTransparency(img);
+      const ratio=img.naturalWidth/img.naturalHeight;
+      const target=val('orientation')==='horizontal'?1500/760:760/1500;
+      const ratioDiff=Math.abs(ratio-target)/target;
+      let note=alpha.hasTransparency
+        ? ' Transparência detectada: as fotos devem aparecer pelas aberturas transparentes.'
+        : ' ATENÇÃO: esta imagem não apresenta transparência detectável. Se tiver quadriculado desenhado no arquivo, ele ficará por cima das fotos. Use PNG com fundo realmente transparente.';
+      if(ratioDiff>.04) note+=' A proporção da arte difere da prévia; ela será ajustada ao canvas e poderá ficar levemente deformada. Prefira a mesma proporção da composição.';
+      $('overlayStatus').textContent=`Imagem carregada: ${file.name} (${img.naturalWidth} × ${img.naturalHeight}).${note}`;
+      drawDesign();
+      notify(alpha.hasTransparency?'Moldura transparente aplicada!':'Imagem aplicada. Confira o aviso sobre transparência.');
+      URL.revokeObjectURL(objectUrl);
     };
     img.onerror=()=>{
       URL.revokeObjectURL(objectUrl);

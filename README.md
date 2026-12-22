@@ -1,16 +1,27 @@
-# Minha Cabine
+# Minha Cabine 5.0
 
-Aplicativo web de cabine fotográfica. Captura três fotos pela câmera do navegador, permite ajustar o enquadramento, personalizar a moldura e exportar a composição em PNG. As imagens são processadas localmente no navegador.
+Aplicativo web de cabine fotográfica. Captura três fotos pela câmera do navegador, permite ajustar o enquadramento, personalizar a composição e exportar em PNG. As fotografias são processadas localmente no navegador.
 
-## Arquivos
+## Arquivos do projeto
 
-- `index.html` — estrutura e controles da aplicação.
+- `index.html` — estrutura e controles.
 - `styles.css` — identidade visual e layout responsivo.
-- `app.js` — câmera, captura, editor, modelos, posicionamento e exportação.
+- `app.js` — câmera, captura, modelos, composição, camadas e exportação.
+
+## Novidades da versão 5.0
+
+- Reservas maiores para cabeçalhos, laterais e rodapés nos temas decorados.
+- Ajustes de geometria para que fotografias não cubram os enfeites laterais de Hollywood, tickets e temas comemorativos.
+- Remoção de títulos/elementos automáticos duplicados que provocavam textos e emojis sobrepostos.
+- Textos de dedicatória passam a ocupar uma faixa inferior reservada, sem disputar o mesmo espaço com os títulos decorativos dos temas.
+- Emojis e textos livres continuam sendo adicionados como elementos independentes, arrastáveis e redimensionáveis.
+- Molduras importadas são aplicadas em camada frontal e ajustadas ao canvas completo.
+- Verificação de transparência na imagem importada. O editor avisa quando o arquivo não tem áreas transparentes detectáveis ou quando sua proporção difere da composição.
+- Mantida a captura de três fotos, o ajuste de zoom/posição, os modelos prontos, a orientação vertical/horizontal e a exportação PNG.
 
 ## Executar localmente
 
-O acesso à câmera exige contexto seguro (`https://`) ou `localhost`. Não abra o arquivo HTML diretamente com `file://` para testar a câmera.
+A câmera exige um contexto seguro (`https://`) ou `localhost`. Não abra o arquivo HTML diretamente com `file://`.
 
 Com Python instalado, dentro da pasta do projeto execute:
 
@@ -18,67 +29,33 @@ Com Python instalado, dentro da pasta do projeto execute:
 python -m http.server 8000
 ```
 
-Abra `http://localhost:8000` no navegador. Para testar em outro dispositivo, publique no GitHub Pages ou use um túnel HTTPS.
+Abra `http://localhost:8000` no navegador.
 
-## Publicar gratuitamente no GitHub Pages
+## Atualizar no GitHub e Vercel
 
-1. Crie um repositório público chamado `minha-cabine` em https://github.com/new.
-2. Envie `index.html`, `styles.css`, `app.js` e `README.md` para a raiz do repositório.
-3. Abra **Settings → Pages**.
-4. Em **Build and deployment**, selecione **Deploy from a branch**.
-5. Escolha a branch `main` e a pasta `/ (root)`, depois clique em **Save**.
-6. Aguarde a publicação. O endereço será `https://SEU-USUARIO.github.io/minha-cabine/`.
+1. Faça backup ou crie uma branch antes de substituir os arquivos.
+2. Abra o repositório `minha-cabine` no GitHub.
+3. Substitua `index.html`, `app.js`, `styles.css` e `README.md` pelos arquivos desta versão.
+4. Faça commit das alterações na branch usada pela Vercel (normalmente `main`).
+5. A Vercel iniciará uma nova implantação automaticamente se o repositório estiver conectado.
+6. Aguarde o status **Ready** e atualize o site no navegador. Se necessário, faça uma atualização forçada/limpe o cache.
 
-O navegador pedirá permissão para usar a câmera na primeira vez. A permissão deve ser concedida pelo usuário. A câmera depende de HTTPS no endereço publicado.
+Não é necessário configurar build ou instalar dependências: este é um projeto estático.
 
-## Recursos desta versão
+## Como usar uma moldura própria do dispositivo
 
-- Captura de três fotografias com contagem regressiva.
-- Refazer qualquer uma das três fotos.
-- Arrastar cada fotografia dentro da moldura para ajustar o enquadramento.
-- Controle de zoom individual e botão para centralizar a foto selecionada.
-- Modelos: clássico, momentos especiais, ingresso de cinema, teatro, Natal, aniversário, Páscoa, Dia dos Namorados e retrô.
-- Formatos de moldura: tira clássica, ingresso/ticket, cartaz de cinema e Polaroid.
-- Orientação vertical e horizontal.
-- Personalização de cores, título, mensagem, fonte, tamanho e espaçamento.
-- Emojis e textos livres que podem ser adicionados, arrastados, redimensionados e excluídos.
-- Exportação da tira completa em PNG.
+1. Prepare uma moldura em PNG ou WEBP com transparência real.
+2. As áreas onde as fotografias devem aparecer precisam estar realmente transparentes (canal alfa igual a zero). Um quadriculado desenhado na imagem não é transparência.
+3. Use a mesma proporção da prévia: vertical 760 × 1500 ou horizontal 1500 × 760.
+4. No editor, escolha a imagem no campo de moldura personalizada.
+5. Confira a mensagem de transparência e proporção exibida pelo aplicativo.
+6. Ajuste a opacidade e salve a composição.
 
-## Privacidade e observações
+**Importante:** imagens JPG não suportam transparência. PNG/WEBP com fundo realmente transparente são recomendados para molduras com janelas. A arte é aplicada por cima das fotos; por isso, a abertura transparente é o que permite enxergar as fotografias.
 
-- As fotos ficam na memória da página e não são enviadas a um servidor.
-- Ao fechar ou atualizar a página, as fotos capturadas são perdidas; salve a imagem antes de sair.
-- A qualidade final depende da câmera e da resolução capturada pelo dispositivo.
-- As fontes do Google Fonts são carregadas pela internet; se estiver offline, o navegador usará fontes substitutas.
+## Privacidade
 
-
-## Minha Cabine 3.0
-
-Novidades:
-- Biblioteca visual de modelos com filtros por categoria: clássicas, comemorações, românticas e cinema/retrô.
-- Cartões de modelos com aplicação imediata e descrição do tema.
-- Importação de moldura PNG transparente, processada localmente no navegador.
-- Controle de opacidade da moldura personalizada.
-- A moldura PNG é composta por cima das fotografias e dos elementos, permitindo criar bordas decorativas com áreas vazadas.
-
-### Como usar a moldura PNG
-1. Prepare uma arte PNG com fundo transparente.
-2. Deixe transparentes as áreas em que as fotografias devem aparecer.
-3. No editor, escolha **Escolher moldura PNG**.
-4. Ajuste a opacidade e confira a prévia.
-5. Baixe a tira normalmente. A moldura será incorporada ao PNG final.
-
-Recomendação: crie a moldura na mesma proporção da composição final (vertical 760 × 1500 ou horizontal 1500 × 760) para obter o melhor encaixe. A imagem é carregada no próprio navegador e não é enviada para servidor.
-
-
-## Minha Cabine 4.0 — atualização visual e importação de imagens
-
-- Cada tema ganhou decoração própria: Hollywood, ticket, Natal, aniversário, Páscoa, Dia dos Namorados, retrô, rosa e clássico.
-- O seletor de moldura agora aceita imagens do dispositivo em vez de filtrar somente PNG.
-- Formatos comuns como PNG, JPG/JPEG, WEBP, GIF, BMP e AVIF são aceitos quando o navegador consegue decodificá-los. HEIC/HEIF depende do suporte do navegador/dispositivo.
-- O arquivo é processado localmente no navegador e não é enviado a um servidor.
-- A arte importada mantém sua proporção e é centralizada sobre a composição.
-- PNG/WEBP com transparência são recomendados para molduras com janelas; JPG funciona como uma imagem completa sobre a tira.
-
-### Atualizar o deploy
-Substitua `index.html`, `styles.css`, `app.js` e `README.md` no repositório conectado à Vercel e aguarde a nova implantação.
+- As fotografias e a moldura são processadas localmente no navegador.
+- Nenhuma fotografia é enviada a um servidor pelo aplicativo.
+- Ao fechar ou atualizar a página, as fotos em memória são perdidas. Salve a composição antes de sair.
+- O acesso à câmera depende da permissão concedida pelo usuário e de HTTPS (ou localhost).
